@@ -1,0 +1,21 @@
+{"frames": {
+
+"button_square_depth_gradient.png":
+{
+	"frame": {"x":1,"y":1,"w":64,"h":64},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":64,"h":64},
+	"sourceSize": {"w":64,"h":64},
+	"borders": {"left":9,"top":5,"right":7,"bottom":10}
+}},
+"meta": {
+	"app": "https://www.codeandweb.com/texturepacker",
+	"version": "1.1",
+	"image": "ui.png",
+	"format": "RGBA8888",
+	"size": {"w":66,"h":66},
+	"scale": "1",
+	"smartupdate": "$TexturePacker:SmartUpdate:4c6cf7afe32cfed3382624bc277026c8:bd1d19d436c29ada6e86a2f51aa9192c:5b04aa198265472a3c5f56958d78e97b$"
+}
+}
