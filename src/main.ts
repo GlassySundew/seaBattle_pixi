@@ -2,14 +2,22 @@ import { Application } from "pixi.js";
 import { Popup } from "./ui/Popup";
 
 import '@pixi/layout';
-import '@pixi/layout/react';
+import { StartMenu } from "./ui/StartMenu";
 
 (async () => {
 	const app = new Application();
 
 	await app.init({
 		background: "#1099bb",
-		resizeTo: window
+		resizeTo: window,
+		layout: {
+			layout: {
+				autoUpdate: true,
+				enableDebug: true,
+				debugModificationCount: 0,
+				throttle: 0
+			}
+		}
 	});
 	await app.renderer.layout.init();
 	document.getElementById("pixi-container")!.appendChild(app.canvas);
@@ -22,6 +30,7 @@ import '@pixi/layout/react';
 	};
 
 	const syncRootLayout = () => {
+		app.renderer.layout.update(app.stage);
 		app.stage.layout = {
 			width: app.renderer.width,
 			height: app.renderer.height,
@@ -30,7 +39,14 @@ import '@pixi/layout/react';
 	syncRootLayout();
 	app.renderer.on('resize', syncRootLayout);
 
-	const popup = new Popup(app, { width: 420, height: 260, title: "Hello!" });
+	const popup = new StartMenu(
+		app,
+		{
+			width: 420,
+			height: 260,
+			title: "Welcome to sea battle!",
+			closeOnBackdrop: false
+		});
 	popup.open();
 
 })();

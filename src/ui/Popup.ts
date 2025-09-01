@@ -1,18 +1,17 @@
+import '@pixi/layout';
+import { LayoutContainer } from "@pixi/layout/components";
 import {
 	Application,
+	Assets,
 	Container,
 	Graphics,
+	NineSliceSprite,
 	Text,
 	TextStyle,
-	FederatedPointerEvent,
-	Ticker,
-	Assets,
-	Texture,
+	Texture
 } from "pixi.js";
-import '@pixi/layout';
-import { LayoutContainer, LayoutNineSliceSprite, LayoutText } from "@pixi/layout/components";
 
-type PopupOptions = {
+export type PopupOptions = {
 	width: number;
 	height: number;
 	title?: string;
@@ -24,8 +23,7 @@ export class Popup extends Container {
 	private app: Application;
 	private backdrop: Graphics;
 	private panel!: LayoutContainer;
-	private titleText?: LayoutText;
-	// private closeBtn: Container;
+	private titleText?: Text;
 	private _isOpen = false;
 	private contentContainer!: Container;
 	private ready: Promise<void>;
@@ -57,41 +55,6 @@ export class Popup extends Container {
 
 		this.ready = this.initializeContentLayout(opts);
 
-		const test=	new Graphics({ layout: true })
-				.roundRect(-100 / 2, -200 / 2, 100, 200, 14)
-				.fill(0x1f1f23)
-				.stroke({ color: 0x3a3a40, width: 2 });
-		this.addChild(test);
-		
-		// this.panel =
-		// 	new Graphics({ layout: true })
-		// 		.roundRect(-width / 2, -height / 2, width, height, 14)
-		// 		.fill(0x1f1f23)
-		// 		.stroke({ color: 0x3a3a40, width: 2 });
-
-		// this.panel.eventMode = "static";
-		// this.panel.on("pointertap", (e: FederatedPointerEvent) => e.stopPropagation());
-		// this.addChild(this.panel);
-
-		// if (opts.title) {
-
-		// 	this.titleText = new Text({
-		// 		text: opts.title,
-		// 		style: new TextStyle({
-		// 			fill: 0xffffff,
-		// 			fontSize: 20,
-		// 			fontWeight: "600",
-		// 		}),
-		// 	});
-		// 	this.titleText.anchor.set(0.5, 0);
-		// 	this.titleText.position.set(0, 1);
-		// 	this.panel.addChild(this.titleText);
-		// }
-
-		// this.closeBtn = this.makeCloseButton();
-		// this.closeBtn.position.set(w / 2 - 12, -h / 2 + 12);
-		// this.panel.addChild(this.closeBtn);
-
 		this.alpha = 0;
 
 		this.refreshLayout();
@@ -106,14 +69,7 @@ export class Popup extends Container {
 		this.on("removed", () => {
 			window.removeEventListener("keydown", onKey);
 		});
-
 	}
-
-	// public setContent(content: Container) {
-
-	// 	content.eventMode = "none";
-	// 	this.panel.addChild(content);
-	// }
 
 	public async open() {
 
@@ -127,7 +83,7 @@ export class Popup extends Container {
 			const e = easeOutCubic(t);
 			this.alpha = e;
 			const s = 0.92 + (1 - 0.92) * e;
-			// this.contentContainer.scale.set(s);
+			this.contentContainer.scale.set(s);
 		});
 	}
 
@@ -138,7 +94,7 @@ export class Popup extends Container {
 			const e = 1 - easeInCubic(t);
 			this.alpha = e;
 			const s = 0.92 + (1 - 0.92) * e;
-			// this.contentContainer.scale.set(s);
+			this.contentContainer.scale.set(s);
 		}, () => this.removeFromParent());
 	}
 
@@ -146,54 +102,57 @@ export class Popup extends Container {
 		return this._isOpen;
 	}
 
-	private async initializeContentLayout(opts: PopupOptions) {
+	protected async initializeContentLayout(opts: PopupOptions) {
 
-		// await Assets.load('assets/ui/ui.json');
+		await Assets.load('assets/ui/ui.json');
+		const font = await Assets.load('assets/Kenney Future Narrow.ttf');
+		const tex = Texture.from('button_square_depth_gradient.png');
 
-		// const bg = new LayoutNineSliceSprite({
-		// 	texture: Texture.from('button_square_depth_gradient.png'),
-		// 	leftWidth: 30, // Width of the left edge
-		// 	rightWidth: 30, // Width of the right edge
-		// 	topHeight: 30, // Height of the top edge
-		// 	bottomHeight: 30, // Height of the bottom edge
-		// });
+		const bg = new NineSliceSprite({
+			texture: tex,
+		});
 
-		// this.panel = new LayoutContainer({
-		// 	layout: {
-		// 		width: 'intrinsic', height: 'intrinsic',
-		// 		// padding: 16, gap: 10,
-		// 		maxWidth: '80%', maxHeight: '80%',
-		// 		flexDirection: 'column',
-		// 		alignItems: 'center',
-		// 	},
-		// 	// background: bg,
-		// });
+		this.panel = new LayoutContainer({
+			layout: {
+				width: 'auto',
+				height: 'auto',
+				flexDirection: 'column',
+				alignItems: 'stretch',
+			},
+			background: bg,
+		});
 
-		// this.contentContainer = new Container({
-		// 	layout: {
-		// 		flexDirection: "column"
-		// 	}
-		// });
+		this.contentContainer = new Container({
+			layout: {
+				width: 'intrinsic',
+				height: 'intrinsic',
+				margin: 10,
+				flexDirection: "column",
+				alignItems: 'stretch',
+			}
+		});
 
-		
-		// this.panel.addChild(this.contentContainer);
-		// this.addChild(this.panel);
+		this.panel.addChild(this.contentContainer);
+		this.addChild(this.panel);
 
-		// if (opts.title) {
+		if (opts.title) {
 
-		// 	this.titleText = new LayoutText({
-		// 		text: opts.title,
-		// 		style: new TextStyle({
-		// 			fill: 0xffffff,
-		// 			fontSize: 20,
-		// 			fontWeight: "600",
-		// 		}),
-		// 		layout: {
-		// 			width: 'intrinsic', height: 'intrinsic'
-		// 		}
-		// 	});
-		// 	this.contentContainer.addChild(this.titleText);
-		// }
+			this.titleText = new Text({
+				visible: true,
+				text: opts.title,
+				style: new TextStyle({
+					padding: 1,
+					fontFamily: "Kenney Future Narrow",
+					fill: 0x000000,
+					stroke: 0x000000,
+					fontSize: 20,
+					fontWeight: "600",
+				}),
+			});
+			this.contentContainer.addChild(this.titleText);
+		}
+
+		this.app.renderer.layout.update(this);
 	}
 
 	private refreshLayout() {
@@ -230,7 +189,7 @@ export class Popup extends Container {
 	private animate(durationMs: number, onUpdate: (t01: number) => void, onDone?: () => void) {
 		const ticker = this.app.ticker;
 		let elapsed = 0;
-		const tick = (ticker: Ticker) => {
+		const tick = () => {
 			elapsed += ticker.deltaMS;
 			const t = Math.min(1, elapsed / durationMs);
 			onUpdate(t);
