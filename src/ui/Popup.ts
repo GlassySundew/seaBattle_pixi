@@ -1,9 +1,9 @@
-import '@pixi/layout';
-import { LayoutContainer } from "@pixi/layout/components";
+import { LayoutContainer, LayoutText } from "@pixi/layout/components";
 import {
 	Application,
 	Assets,
 	Container,
+	DEPRECATED_SCALE_MODES,
 	Graphics,
 	NineSliceSprite,
 	Text,
@@ -23,10 +23,10 @@ export class Popup extends Container {
 	private app: Application;
 	private backdrop: Graphics;
 	private panel!: LayoutContainer;
-	private titleText?: Text;
 	private _isOpen = false;
-	private contentContainer!: Container;
 	private ready: Promise<void>;
+
+	protected contentContainer!: Container;
 
 	constructor(app: Application, opts: PopupOptions) {
 
@@ -105,8 +105,10 @@ export class Popup extends Container {
 	protected async initializeContentLayout(opts: PopupOptions) {
 
 		await Assets.load('assets/ui/ui.json');
-		const font = await Assets.load('assets/Kenney Future Narrow.ttf');
+		await Assets.load('assets/Kenney Future Narrow.ttf');
+
 		const tex = Texture.from('button_square_depth_gradient.png');
+		tex._source.scaleMode = "nearest";
 
 		const bg = new NineSliceSprite({
 			texture: tex,
@@ -124,8 +126,8 @@ export class Popup extends Container {
 
 		this.contentContainer = new Container({
 			layout: {
-				width: 'intrinsic',
-				height: 'intrinsic',
+				width: 'auto',
+				height: 'auto',
 				margin: 10,
 				flexDirection: "column",
 				alignItems: 'stretch',
@@ -137,22 +139,26 @@ export class Popup extends Container {
 
 		if (opts.title) {
 
-			this.titleText = new Text({
+			const titleText = new LayoutText({
 				visible: true,
 				text: opts.title,
 				style: new TextStyle({
 					padding: 1,
 					fontFamily: "Kenney Future Narrow",
 					fill: 0x000000,
-					stroke: 0x000000,
 					fontSize: 20,
-					fontWeight: "600",
+					// fontWeight: "600",
 				}),
+				layout: {
+					objectFit: 'none',
+					width: 'intrinsic',
+					height: 'intrinsic',
+				}
 			});
-			this.contentContainer.addChild(this.titleText);
+			this.contentContainer.addChild(titleText);
 		}
 
-		this.app.renderer.layout.update(this);
+		// this.app.renderer.layout.update(this);
 	}
 
 	private refreshLayout() {

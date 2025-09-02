@@ -173,7 +173,7 @@
         </struct>
         <key>individualSpriteSettings</key>
         <map type="IndividualSpriteSettingsMap">
-            <key type="filename">../../../../../../Downloads/kenney_ui-pack/PNG/Blue/Default/button_rectangle_depth_gloss.png</key>
+            <key type="filename">default/bmp/button_rectangle_depth_gloss.png</key>
             <struct type="IndividualSpriteSettings">
                 <key>pivotPoint</key>
                 <point_f>0,0</point_f>
@@ -182,9 +182,9 @@
                 <key>scale9Enabled</key>
                 <true/>
                 <key>scale9Borders</key>
-                <rect>7,7,5,10</rect>
+                <rect>5,7,9,9</rect>
                 <key>scale9Paddings</key>
-                <rect>48,16,96,32</rect>
+                <rect>5,7,9,14</rect>
                 <key>scale9FromFile</key>
                 <false/>
             </struct>
@@ -211,7 +211,7 @@
                 <key>files</key>
                 <array>
                     <filename>default/bmp/button_square_depth_gradient.png</filename>
-                    <filename>../../../../../../Downloads/kenney_ui-pack/PNG/Blue/Default/button_rectangle_depth_gloss.png</filename>
+                    <filename>default/bmp/button_rectangle_depth_gloss.png</filename>
                 </array>
             </struct>
         </map>

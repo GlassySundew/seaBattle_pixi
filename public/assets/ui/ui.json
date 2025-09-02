@@ -7,7 +7,7 @@
 	"trimmed": false,
 	"spriteSourceSize": {"x":0,"y":0,"w":19,"h":28},
 	"sourceSize": {"w":19,"h":28},
-	"borders": {"left":7,"top":7,"right":7,"bottom":11}
+	"borders": {"left":5,"top":7,"right":5,"bottom":12}
 },
 "button_square_depth_gradient.png":
 {
@@ -25,6 +25,6 @@
 	"format": "RGBA8888",
 	"size": {"w":83,"h":64},
 	"scale": "1",
-	"smartupdate": "$TexturePacker:SmartUpdate:64616f88cb8a62c20b7d9c6223abcf85:f6b136f0322a0c864e44ae83d8ed27d3:5b04aa198265472a3c5f56958d78e97b$"
+	"smartupdate": "$TexturePacker:SmartUpdate:c559cfd28f717b68875f0abaf851c36c:f6b136f0322a0c864e44ae83d8ed27d3:5b04aa198265472a3c5f56958d78e97b$"
 }
 }

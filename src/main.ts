@@ -1,11 +1,12 @@
-import { Application } from "pixi.js";
-import { Popup } from "./ui/Popup";
-
 import '@pixi/layout';
+import { Application, TextureStyle } from "pixi.js";
+import { Popup } from "./ui/Popup";
 import { StartMenu } from "./ui/StartMenu";
 
 (async () => {
 	const app = new Application();
+
+	TextureStyle.defaultOptions.scaleMode = 'nearest';
 
 	await app.init({
 		background: "#1099bb",
