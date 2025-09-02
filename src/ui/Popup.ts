@@ -10,25 +10,27 @@ import {
 	TextStyle,
 	Texture
 } from "pixi.js";
+import { AppSingleton } from "../app";
 
 export type PopupOptions = {
+
 	width: number;
 	height: number;
 	title?: string;
+	backdrop?: boolean,
 	closeOnBackdrop?: boolean;
 };
 
 export class Popup extends Container {
 
-	private app: Application;
-	private backdrop: Graphics;
+	private backdrop?: Graphics;
 	private panel!: LayoutContainer;
 	private _isOpen = false;
 	private ready: Promise<void>;
 
 	protected contentContainer!: Container;
 
-	constructor(app: Application, opts: PopupOptions) {
+	constructor(opts: PopupOptions) {
 
 		super({
 			layout: {
@@ -40,25 +42,29 @@ export class Popup extends Container {
 			}
 		});
 
-		this.app = app;
 		this.eventMode = "static";
 
-		this.backdrop = new Graphics()
-			.rect(0, 0, app.screen.width, app.screen.height)
-			.fill({ color: 0x000000, alpha: 0.45 });
+		const app = AppSingleton.instance.get();
 
-		this.backdrop.eventMode = "static";
-		this.backdrop.on("pointertap", () => {
-			if (opts.closeOnBackdrop ?? true) this.close();
-		});
-		this.addChild(this.backdrop);
+		if (opts.backdrop) {
+
+			this.backdrop = new Graphics()
+				.rect(0, 0, app.screen.width, app.screen.height)
+				.fill({ color: 0x000000, alpha: 0.45 });
+
+			this.backdrop.eventMode = "static";
+			this.backdrop.on("pointertap", () => {
+				if (opts.closeOnBackdrop ?? true) this.close();
+			});
+			this.addChild(this.backdrop);
+		}
 
 		this.ready = this.initializeContentLayout(opts);
 
 		this.alpha = 0;
 
 		this.refreshLayout();
-		this.app.renderer.on("resize", () => this.refreshLayout());
+		app.renderer.on("resize", () => this.refreshLayout());
 
 		const onKey = (ev: KeyboardEvent) => {
 			if (!this._isOpen) return;
@@ -78,7 +84,8 @@ export class Popup extends Container {
 		await this.ready;
 
 		this._isOpen = true;
-		if (!this.parent) this.app.stage.addChild(this);
+		const app = AppSingleton.instance.get();
+		if (!this.parent) app.stage.addChild(this);
 		this.animate(160, (t) => {
 			const e = easeOutCubic(t);
 			this.alpha = e;
@@ -119,7 +126,6 @@ export class Popup extends Container {
 				width: 'auto',
 				height: 'auto',
 				flexDirection: 'column',
-				alignItems: 'stretch',
 			},
 			background: bg,
 		});
@@ -128,9 +134,9 @@ export class Popup extends Container {
 			layout: {
 				width: 'auto',
 				height: 'auto',
-				margin: 10,
+				margin: 20,
+				gap: 10,
 				flexDirection: "column",
-				alignItems: 'stretch',
 			}
 		});
 
@@ -150,6 +156,7 @@ export class Popup extends Container {
 					// fontWeight: "600",
 				}),
 				layout: {
+					paddingBottom: 10,
 					objectFit: 'none',
 					width: 'intrinsic',
 					height: 'intrinsic',
@@ -158,13 +165,14 @@ export class Popup extends Container {
 			this.contentContainer.addChild(titleText);
 		}
 
-		// this.app.renderer.layout.update(this);
+		AppSingleton.instance.get().renderer.layout.update(this);
 	}
 
 	private refreshLayout() {
 
-		this.backdrop.clear()
-			.rect(0, 0, this.app.screen.width, this.app.screen.height)
+		const app = AppSingleton.instance.get();
+		this.backdrop?.clear()
+			.rect(0, 0, app.screen.width, app.screen.height)
 			.fill({ color: 0x000000, alpha: 0.45 });
 	}
 
@@ -193,7 +201,8 @@ export class Popup extends Container {
 	}
 
 	private animate(durationMs: number, onUpdate: (t01: number) => void, onDone?: () => void) {
-		const ticker = this.app.ticker;
+
+		const ticker = AppSingleton.instance.get().ticker;
 		let elapsed = 0;
 		const tick = () => {
 			elapsed += ticker.deltaMS;

@@ -10,16 +10,40 @@ export class StartMenu extends Popup {
 
 		const tex = Texture.from('button_rectangle_depth_gloss.png');
 
-		// const button = new StatefulButton({
-		// 	textures: {
-		// 		up: 'button_rectangle_depth_gloss.png'
-		// 	},
-		// 	label: "start game",
-		// 	width: "intrinsic",
-		// 	height: "intrinsic",
-		// });
+		const button = new StatefulButton({
+			margin: [10, 20, 10, 25],
+			textures: {
+				up: 'button_rectangle_depth_gloss.png'
+			},
+			label: "start",
+			labelStyle: {
+				stroke: {
+					color: 0x000000,
+					width: 3,
+				},
+				fontFamily: "Kenney Future Narrow"
+			}
+		});
+		this.contentContainer.addChild(button);
 
-		// this.contentContainer.addChild(button);
+		const button1 = new StatefulButton({
+			margin: [10, 20, 10, 25],
+			textures: {
+				up: 'button_rectangle_depth_gloss.png'
+			},
+			label: "start game",
+			labelStyle: {
+				stroke: {
+					color: 0x000000,
+					width: 3,
+				},
+				fontFamily: "Kenney Future Narrow"
+			}
+		});
+		this.contentContainer.addChild(button1);
+		button1.on("pressed", () => {
+			console.log("E");
+		});
 
 		return promise;
 	}
