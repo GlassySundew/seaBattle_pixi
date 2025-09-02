@@ -37,7 +37,7 @@ import { AppSingleton } from './app';
 			width: 420,
 			height: 260,
 			title: "Welcome to sea battle!",
-			closeOnBackdrop: false
+			isCloseable: false
 		});
 	popup.open();
 

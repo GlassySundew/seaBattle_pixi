@@ -18,7 +18,7 @@ export type PopupOptions = {
 	height: number;
 	title?: string;
 	backdrop?: boolean,
-	closeOnBackdrop?: boolean;
+	isCloseable?: boolean;
 };
 
 export class Popup extends Container {
@@ -27,6 +27,7 @@ export class Popup extends Container {
 	private panel!: LayoutContainer;
 	private _isOpen = false;
 	private ready: Promise<void>;
+	private isClosable: boolean;
 
 	protected contentContainer!: Container;
 
@@ -42,6 +43,7 @@ export class Popup extends Container {
 			}
 		});
 
+		this.isClosable = !!opts.isCloseable;
 		this.eventMode = "static";
 
 		const app = AppSingleton.instance.get();
@@ -54,7 +56,7 @@ export class Popup extends Container {
 
 			this.backdrop.eventMode = "static";
 			this.backdrop.on("pointertap", () => {
-				if (opts.closeOnBackdrop ?? true) this.close();
+				if (opts.isCloseable ?? true) this.close();
 			});
 			this.addChild(this.backdrop);
 		}
@@ -68,7 +70,8 @@ export class Popup extends Container {
 
 		const onKey = (ev: KeyboardEvent) => {
 			if (!this._isOpen) return;
-			if (ev.key === "Escape") this.close();
+			if (ev.key === "Escape")
+				this.close();
 		};
 		window.addEventListener("keydown", onKey);
 
@@ -85,7 +88,10 @@ export class Popup extends Container {
 
 		this._isOpen = true;
 		const app = AppSingleton.instance.get();
-		if (!this.parent) app.stage.addChild(this);
+
+		if (!this.parent)
+			app.stage.addChild(this);
+
 		this.animate(160, (t) => {
 			const e = easeOutCubic(t);
 			this.alpha = e;
@@ -95,7 +101,13 @@ export class Popup extends Container {
 	}
 
 	public close() {
-		if (!this._isOpen) return;
+
+		if (
+			!this._isOpen
+			|| !this.isClosable
+		)
+			return;
+
 		this._isOpen = false;
 		this.animate(140, (t) => {
 			const e = 1 - easeInCubic(t);

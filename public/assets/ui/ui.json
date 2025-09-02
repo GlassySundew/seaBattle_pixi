@@ -9,22 +9,40 @@
 	"sourceSize": {"w":19,"h":28},
 	"borders": {"left":5,"top":7,"right":5,"bottom":12}
 },
+"button_rectangle_depth_gloss_down.png":
+{
+	"frame": {"x":19,"y":0,"w":19,"h":28},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":19,"h":28},
+	"sourceSize": {"w":19,"h":28},
+	"borders": {"left":5,"top":9,"right":5,"bottom":10}
+},
 "button_square_depth_gradient.png":
 {
-	"frame": {"x":19,"y":0,"w":64,"h":64},
+	"frame": {"x":0,"y":28,"w":64,"h":64},
 	"rotated": false,
 	"trimmed": false,
 	"spriteSourceSize": {"x":0,"y":0,"w":64,"h":64},
 	"sourceSize": {"w":64,"h":64},
 	"borders": {"left":9,"top":6,"right":7,"bottom":11}
+},
+"check_square_grey_square.png":
+{
+	"frame": {"x":0,"y":92,"w":32,"h":32},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":32,"h":32},
+	"sourceSize": {"w":32,"h":32},
+	"borders": {"left":11,"top":11,"right":11,"bottom":11}
 }},
 "meta": {
 	"app": "https://www.codeandweb.com/texturepacker",
 	"version": "1.1",
 	"image": "ui.png",
 	"format": "RGBA8888",
-	"size": {"w":83,"h":64},
+	"size": {"w":64,"h":124},
 	"scale": "1",
-	"smartupdate": "$TexturePacker:SmartUpdate:c559cfd28f717b68875f0abaf851c36c:f6b136f0322a0c864e44ae83d8ed27d3:5b04aa198265472a3c5f56958d78e97b$"
+	"smartupdate": "$TexturePacker:SmartUpdate:5bf52e5b8bbb3823bb731727b902e347:b9058db910a9187232c9707c4bd5719b:5b04aa198265472a3c5f56958d78e97b$"
 }
 }

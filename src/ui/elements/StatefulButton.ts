@@ -1,7 +1,13 @@
-// StatefulButton.ts
-import { Container, Sprite, Texture, TextStyle, FederatedPointerEvent, Text, NineSliceSprite } from "pixi.js";
-import { LayoutContainer, LayoutNineSliceSprite, LayoutText } from "@pixi/layout/components";
 import { JustifyContent } from "@pixi/layout";
+import { LayoutContainer, LayoutText } from "@pixi/layout/components";
+import {
+	Container,
+	FederatedPointerEvent,
+	NineSliceSprite,
+	Sprite,
+	TextStyle,
+	Texture
+} from "pixi.js";
 import { AppSingleton } from "../../app";
 
 export type ButtonState = "up" | "over" | "down" | "disabled";
@@ -24,6 +30,7 @@ export type ButtonOptions = {
 	icon?: Texture | string;
 	gap?: number;
 	margin?: number | [number, number] | [number, number, number, number];
+	downOffset?: number,
 	width?: number | "intrinsic";
 	height?: number | "intrinsic";
 	disabled?: boolean;
@@ -47,6 +54,7 @@ export class StatefulButton extends Container {
 	private row: LayoutContainer;
 	private iconSprite?: Sprite;
 	private labelText?: LayoutText;
+	private downOffset: number;
 
 	constructor(opts: ButtonOptions) {
 
@@ -59,9 +67,7 @@ export class StatefulButton extends Container {
 			},
 		});
 
-		const upTex = toTexture(opts.textures.up);
-		if (!upTex)
-			throw new Error("StatefulButton requires an 'up' texture");
+		this.downOffset = opts.downOffset ?? 0;
 
 		function createNineSlice(tex: Texture): NineSliceSprite {
 
@@ -74,6 +80,10 @@ export class StatefulButton extends Container {
 				}
 			});
 		}
+
+		const upTex = toTexture(opts.textures.up);
+		if (!upTex)
+			throw new Error("StatefulButton requires an 'up' texture");
 
 		this.bgSprites.up = createNineSlice(upTex);
 
@@ -114,7 +124,7 @@ export class StatefulButton extends Container {
 		if (opts.icon) {
 
 			this.iconSprite = new Sprite(toTexture(opts.icon)!);
-			(this.iconSprite as any).layout = { width: "intrinsic", height: "intrinsic" };
+			this.iconSprite.layout = { width: "intrinsic", height: "intrinsic" };
 			this.row.addChild(this.iconSprite);
 		}
 
@@ -134,7 +144,6 @@ export class StatefulButton extends Container {
 					height: "intrinsic",
 				},
 			});
-
 			this.row.addChild(this.labelText);
 		}
 
@@ -157,8 +166,6 @@ export class StatefulButton extends Container {
 
 		this.setDisabled(!!opts.disabled);
 		this.updateBackgroundVisibility();
-
-		AppSingleton.instance.get().renderer.layout.update(this);
 	}
 
 	private get disabled() {
@@ -241,7 +248,6 @@ export class StatefulButton extends Container {
 		}
 	}
 
-
 	private onKeyDown = (e: KeyboardEvent) => {
 		if (this.disabled) return;
 		if (e.key === " " || e.key === "Enter") {
@@ -249,6 +255,7 @@ export class StatefulButton extends Container {
 			this.updateBackgroundVisibility();
 		}
 	};
+
 	private onKeyUp = (e: KeyboardEvent) => {
 		if (this.disabled) return;
 		if (e.key === " " || e.key === "Enter") {
@@ -260,19 +267,30 @@ export class StatefulButton extends Container {
 
 	private updateBackgroundVisibility() {
 
+		this.row.y = this.state == "down" ? this.downOffset : 0;
+
 		const order: ButtonState[] =
-			this.state === "disabled" ? ["disabled", "up"] :
-				this.state === "down" ? ["down", "over", "up"] :
-					this.state === "over" ? ["over", "up"] :
-						["up"];
+			this.state === "disabled"
+				? ["disabled", "up"]
+				: this.state === "down"
+					? ["down", "over", "up"]
+					: this.state === "over"
+						? ["over", "up"]
+						: ["up"]
+			;
 
 		for (const k of ["up", "over", "down", "disabled"] as ButtonState[]) {
 			const s = this.bgSprites[k];
-			if (s) s.visible = false;
+			if (s)
+				s.visible = false;
 		}
+
 		for (const k of order) {
 			const s = this.bgSprites[k];
-			if (s) { s.visible = true; break; }
+			if (s) {
+				s.visible = true;
+				break;
+			}
 		}
 	}
 }

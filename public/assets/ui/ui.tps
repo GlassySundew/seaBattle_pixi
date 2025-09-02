@@ -188,6 +188,21 @@
                 <key>scale9FromFile</key>
                 <false/>
             </struct>
+            <key type="filename">default/bmp/button_rectangle_depth_gloss_down.png</key>
+            <struct type="IndividualSpriteSettings">
+                <key>pivotPoint</key>
+                <point_f>0,0</point_f>
+                <key>spriteScale</key>
+                <double>1</double>
+                <key>scale9Enabled</key>
+                <true/>
+                <key>scale9Borders</key>
+                <rect>5,9,9,9</rect>
+                <key>scale9Paddings</key>
+                <rect>5,7,9,14</rect>
+                <key>scale9FromFile</key>
+                <false/>
+            </struct>
             <key type="filename">default/bmp/button_square_depth_gradient.png</key>
             <struct type="IndividualSpriteSettings">
                 <key>pivotPoint</key>
@@ -203,6 +218,21 @@
                 <key>scale9FromFile</key>
                 <false/>
             </struct>
+            <key type="filename">default/bmp/check_square_grey_square.png</key>
+            <struct type="IndividualSpriteSettings">
+                <key>pivotPoint</key>
+                <point_f>0,0</point_f>
+                <key>spriteScale</key>
+                <double>1</double>
+                <key>scale9Enabled</key>
+                <true/>
+                <key>scale9Borders</key>
+                <rect>11,11,10,10</rect>
+                <key>scale9Paddings</key>
+                <rect>8,8,16,16</rect>
+                <key>scale9FromFile</key>
+                <false/>
+            </struct>
         </map>
         <key>fileLists</key>
         <map type="SpriteSheetMap">
@@ -212,6 +242,8 @@
                 <array>
                     <filename>default/bmp/button_square_depth_gradient.png</filename>
                     <filename>default/bmp/button_rectangle_depth_gloss.png</filename>
+                    <filename>default/bmp/button_rectangle_depth_gloss_down.png</filename>
+                    <filename>default/bmp/check_square_grey_square.png</filename>
                 </array>
             </struct>
         </map>
