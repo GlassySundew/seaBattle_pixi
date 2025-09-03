@@ -1,7 +1,8 @@
-import { JustifyContent } from "@pixi/layout";
+import { JustifyContent, LayoutOptions, NumberValue } from "@pixi/layout";
 import { LayoutContainer, LayoutText } from "@pixi/layout/components";
 import {
 	Container,
+	ContainerOptions,
 	FederatedPointerEvent,
 	NineSliceSprite,
 	Sprite,
@@ -31,10 +32,11 @@ export type ButtonOptions = {
 	gap?: number;
 	margin?: number | [number, number] | [number, number, number, number];
 	downOffset?: number,
-	width?: number | "intrinsic";
-	height?: number | "intrinsic";
+	width?: NumberValue | 'auto' | 'intrinsic';
+	height?: NumberValue | 'auto' | 'intrinsic';
 	disabled?: boolean;
 	align?: JustifyContent;
+	layoutExtra?: Partial<LayoutOptions>;
 };
 
 function toTexture(tex: Texture | string | undefined): Texture | undefined {
@@ -64,6 +66,7 @@ export class StatefulButton extends Container {
 				height: opts.height ?? "auto",
 				alignItems: "stretch",
 				justifyContent: "center",
+				...opts.layoutExtra
 			},
 		});
 

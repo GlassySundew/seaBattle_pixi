@@ -39,7 +39,6 @@ export class Popup extends Container {
 				height: '100%',
 				justifyContent: 'center',
 				alignItems: "center",
-				alignContent: "center",
 			}
 		});
 
@@ -118,13 +117,11 @@ export class Popup extends Container {
 	}
 
 	public get isOpen() {
+
 		return this._isOpen;
 	}
 
 	protected async initializeContentLayout(opts: PopupOptions) {
-
-		await Assets.load('assets/ui/ui.json');
-		await Assets.load('assets/Kenney Future Narrow.ttf');
 
 		const tex = Texture.from('button_square_depth_gradient.png');
 		tex._source.scaleMode = "nearest";
@@ -165,7 +162,6 @@ export class Popup extends Container {
 					fontFamily: "Kenney Future Narrow",
 					fill: 0x000000,
 					fontSize: 20,
-					// fontWeight: "600",
 				}),
 				layout: {
 					paddingBottom: 10,

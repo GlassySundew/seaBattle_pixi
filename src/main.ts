@@ -3,6 +3,7 @@ import { Application, TextureStyle } from "pixi.js";
 import { Popup } from "./ui/Popup";
 import { StartMenu } from "./ui/StartMenu";
 import { AppSingleton } from './app';
+import { AssetManager } from './AssetManager';
 
 (async () => {
 
@@ -11,6 +12,19 @@ import { AppSingleton } from './app';
 		mount: document.getElementById("pixi-container"),
 		app: { antialias: true },
 		layoutAutoUpdate: true,
+	});
+
+	await AssetManager.instance.preload({
+		spritesheets: [
+			'assets/ui/ui.json',
+			'assets/Kenney Future Narrow.ttf',
+		],
+		fonts: [
+			{
+				family: 'Kenney Future Narrow',
+				url: 'assets/Kenney Future Narrow.ttf',
+			},
+		],
 	});
 
 	TextureStyle.defaultOptions.scaleMode = 'nearest';
