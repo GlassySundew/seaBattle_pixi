@@ -1,8 +1,8 @@
 import '@pixi/layout';
 import { Application, TextureStyle } from "pixi.js";
-import { Popup } from "./ui/Popup";
-import { StartMenu } from "./ui/StartMenu";
-import { AppSingleton } from './app';
+import { Popup } from "./ui/elements/Popup";
+import { StartMenu } from "./ui/elements/StartMenu";
+import { AppSingleton } from './ui/app';
 import { AssetManager } from './AssetManager';
 
 (async () => {

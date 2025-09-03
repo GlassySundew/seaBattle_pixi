@@ -3,11 +3,11 @@ import {
 	Texture
 } from "pixi.js";
 import { Popup, PopupOptions } from "./Popup";
-import { StatefulButton } from "./elements/StatefulButton";
+import { StatefulButton } from "./StatefulButton";
 
 import "@pixi/layout";
 import { LayoutContainer } from "@pixi/layout/components";
-import { Fonts } from "../Const";
+import { Fonts } from "../../Const";
 
 export class StartMenu extends Popup {
 

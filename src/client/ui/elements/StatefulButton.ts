@@ -9,7 +9,7 @@ import {
 	TextStyle,
 	Texture
 } from "pixi.js";
-import { AppSingleton } from "../../app";
+import { AppSingleton } from "../app";
 
 export type ButtonState = "up" | "over" | "down" | "disabled";
 
