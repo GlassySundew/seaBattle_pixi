@@ -5,10 +5,10 @@ import {
 
 import "@pixi/layout";
 import { LayoutContainer } from "@pixi/layout/components";
-import { Popup, PopupOptions } from "src/client/ui/Popup";
-import { Fonts } from "src/client/Const";
-import { StatefulButton } from "src/client/ui/elements/StatefulButton";
-import { ClientGame } from "src/client/net/ClientGame";
+import { Fonts } from "src/Const";
+import { ClientGame } from "src/net/ClientGame";
+import { StatefulButton } from "src/ui/elements/StatefulButton";
+import { Popup, PopupOptions } from "src/ui/Popup";
 
 export class StartMenu extends Popup {
 

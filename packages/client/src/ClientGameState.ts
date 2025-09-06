@@ -1,7 +1,6 @@
-import { ClientPhase, LobbyState } from "src/client/net/ClientGame";
-import { ServerMsg } from "src/messages/handshake";
-import { Game } from "src/model/types";
-
+import { ServerMsg } from "@common/messages/handshake";
+import { Game } from "@common/model/types";
+import { ClientPhase, LobbyState } from "src/net/ClientGame";
 
 export interface ClientState {
 

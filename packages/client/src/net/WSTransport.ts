@@ -1,5 +1,4 @@
-import { ClientMsg, ServerMsg } from "../../messages/handshake";
-
+import { ServerMsg, ClientMsg } from "@common/messages/handshake";
 
 export class WSTransport {
 

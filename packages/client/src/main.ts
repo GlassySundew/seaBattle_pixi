@@ -1,9 +1,9 @@
 import '@pixi/layout';
+
 import { TextureStyle } from "pixi.js";
-import { AssetManager } from 'src/client/AssetManager';
-import { ClientGame } from 'src/client/net/ClientGame';
-import { AppSingleton } from 'src/client/ui/app';
-import { StartMenu } from 'src/client/ui/StartMenu';
+import { AssetManager } from 'src/AssetManager';
+import { ClientGame } from 'src/net/ClientGame';
+import { AppSingleton } from 'src/ui/app';
 
 (async () => {
 

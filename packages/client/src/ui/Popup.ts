@@ -10,8 +10,8 @@ import {
 	TextStyle,
 	Texture
 } from "pixi.js";
-import { Fonts } from "src/client/Const";
-import { AppSingleton } from "src/client/ui/app";
+import { Fonts } from "src/Const";
+import { AppSingleton } from "src/ui/app";
 
 export type PopupOptions = {
 

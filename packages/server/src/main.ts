@@ -1,5 +1,6 @@
 import { WebSocketServer, WebSocket } from 'ws';
 import { randomUUID } from 'node:crypto';
+import { ServerMsg, ClientMsg } from '@common/messages/handshake';
 
 type Seat = 0 | 1;
 type Player = { ws: WebSocket; id: string };

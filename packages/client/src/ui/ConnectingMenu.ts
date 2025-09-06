@@ -1,8 +1,8 @@
 import { LayoutContainer, LayoutText } from "@pixi/layout/components";
 import { Sprite, Texture } from "pixi.js";
-import { Fonts } from "src/client/Const";
-import { AppSingleton } from "src/client/ui/app";
-import { Popup, PopupOptions } from "src/client/ui/Popup";
+import { Fonts } from "src/Const";
+import { AppSingleton } from "src/ui/app";
+import { Popup, PopupOptions } from "src/ui/Popup";
 
 export class ConnectingProgress extends Popup {
 

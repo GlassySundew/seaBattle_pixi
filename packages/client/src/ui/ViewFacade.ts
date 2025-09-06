@@ -1,7 +1,7 @@
-import { ClientGame } from "src/client/net/ClientGame";
-import { ConnectingProgress } from "src/client/ui/ConnectingMenu";
-import { HostNotAvailable } from "src/client/ui/HostNotAvailable";
-import { StartMenu } from "src/client/ui/StartMenu";
+import { ClientGame } from "src/net/ClientGame";
+import { ConnectingProgress } from "src/ui/ConnectingMenu";
+import { HostNotAvailable } from "src/ui/HostNotAvailable";
+import { StartMenu } from "src/ui/StartMenu";
 
 export class ViewFacade {
 

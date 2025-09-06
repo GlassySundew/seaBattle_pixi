@@ -1,9 +1,7 @@
-import { ViewFacade } from "src/client/ui/ViewFacade";
-import { Game } from "../../model/types";
+import { ClientGameState } from "src/ClientGameState";
+import { Popup } from "src/ui/Popup";
+import { ViewFacade } from "src/ui/ViewFacade";
 import { WSTransport } from "./WSTransport";
-import { AppSingleton } from "src/client/ui/app";
-import { Popup } from "src/client/ui/Popup";
-import { ClientGameState } from "src/client/ClientGameState";
 
 export type ClientPhase = 'Disconnected' | 'Lobby' | 'Placing' | 'InProgress' | 'Finished';
 
