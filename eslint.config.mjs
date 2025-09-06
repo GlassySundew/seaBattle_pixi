@@ -11,6 +11,20 @@ export default tseslint.config(
 			ecmaVersion: "latest",
 			sourceType: "module",
 		},
-		rules: {},
+		rules: {
+			"import/no-relative-parent-imports": "error",
+			// Example: Forbid imports from 'src/legacy' into 'src/new-feature'
+			"import/no-restricted-paths": [
+				"error",
+				{
+					zones: [
+						{
+							target: "./src/new-feature/**",
+							from: "./src/legacy/**",
+						},
+					],
+				},
+			],
+		},
 	}
 );

@@ -140,6 +140,7 @@ export class StatefulButton extends Container {
 					fontSize: 16,
 					fontWeight: "600",
 					...opts.labelStyle,
+					letterSpacing : 0
 				}),
 				layout: {
 					objectFit: 'none',

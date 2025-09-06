@@ -1,9 +1,9 @@
 import '@pixi/layout';
-import { Application, TextureStyle } from "pixi.js";
-import { Popup } from "./ui/elements/Popup";
-import { StartMenu } from "./ui/elements/StartMenu";
-import { AppSingleton } from './ui/app';
-import { AssetManager } from './AssetManager';
+import { TextureStyle } from "pixi.js";
+import { AssetManager } from 'src/client/AssetManager';
+import { ClientGame } from 'src/client/net/ClientGame';
+import { AppSingleton } from 'src/client/ui/app';
+import { StartMenu } from 'src/client/ui/StartMenu';
 
 (async () => {
 
@@ -46,14 +46,7 @@ import { AssetManager } from './AssetManager';
 	syncRootLayout();
 	app.renderer.on('resize', syncRootLayout);
 
-	const popup = new StartMenu(
-		{
-			width: 420,
-			height: 260,
-			title: "Welcome to sea battle!",
-			isCloseable: false
-		});
-	popup.open();
+	new ClientGame();
 
 })();
 

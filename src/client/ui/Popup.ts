@@ -10,12 +10,11 @@ import {
 	TextStyle,
 	Texture
 } from "pixi.js";
-import { AppSingleton } from "../app";
+import { Fonts } from "src/client/Const";
+import { AppSingleton } from "src/client/ui/app";
 
 export type PopupOptions = {
 
-	width: number;
-	height: number;
 	title?: string;
 	backdrop?: boolean,
 	isCloseable?: boolean;
@@ -69,7 +68,7 @@ export class Popup extends Container {
 
 		const onKey = (ev: KeyboardEvent) => {
 			if (!this._isOpen) return;
-			if (ev.key === "Escape")
+			if (ev.key === "Escape" && opts.isCloseable)
 				this.close();
 		};
 		window.addEventListener("keydown", onKey);
@@ -99,12 +98,9 @@ export class Popup extends Container {
 		});
 	}
 
-	public close() {
+	public close(cb?: () => void) {
 
-		if (
-			!this._isOpen
-			|| !this.isClosable
-		)
+		if (!this._isOpen)
 			return;
 
 		this._isOpen = false;
@@ -113,7 +109,10 @@ export class Popup extends Container {
 			this.alpha = e;
 			const s = 0.92 + (1 - 0.92) * e;
 			this.contentContainer.scale.set(s);
-		}, () => this.removeFromParent());
+		}, () => {
+			this.removeFromParent();
+			cb?.();
+		});
 	}
 
 	public get isOpen() {
@@ -158,8 +157,7 @@ export class Popup extends Container {
 				visible: true,
 				text: opts.title,
 				style: new TextStyle({
-					padding: 1,
-					fontFamily: "Kenney Future Narrow",
+					...Fonts.FONT_DEFAULT,
 					fill: 0x000000,
 					fontSize: 20,
 				}),

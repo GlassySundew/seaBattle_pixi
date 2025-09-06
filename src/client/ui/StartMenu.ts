@@ -2,14 +2,24 @@ import { Input } from "@pixi/ui";
 import {
 	Texture
 } from "pixi.js";
-import { Popup, PopupOptions } from "./Popup";
-import { StatefulButton } from "./StatefulButton";
 
 import "@pixi/layout";
 import { LayoutContainer } from "@pixi/layout/components";
-import { Fonts } from "../../Const";
+import { Popup, PopupOptions } from "src/client/ui/Popup";
+import { Fonts } from "src/client/Const";
+import { StatefulButton } from "src/client/ui/elements/StatefulButton";
+import { ClientGame } from "src/client/net/ClientGame";
 
 export class StartMenu extends Popup {
+
+	private readonly game: ClientGame;
+
+	constructor(game: ClientGame, opts: PopupOptions) {
+
+		super(opts);
+
+		this.game = game;
+	}
 
 	override async initializeContentLayout(opts: PopupOptions) {
 
@@ -35,9 +45,14 @@ export class StartMenu extends Popup {
 					color: 0x000000,
 					width: 3,
 				},
-				fontFamily: Fonts.FONT_DEFAULT_FAMILY
+				...Fonts.FONT_DEFAULT
 			},
 			downOffset: 3,
+		});
+
+		button.on("pressed", () => {
+
+			this.game.initNew();
 		});
 
 		return button;
@@ -60,9 +75,9 @@ export class StartMenu extends Popup {
 				bg.defaultBorders?.right ?? 0,
 				bg.defaultBorders?.bottom ?? 0
 			],
-			padding: 3, // value needed by font
+			padding: 3,
 			textStyle: {
-				fontFamily: Fonts.FONT_DEFAULT_FAMILY,
+				...Fonts.FONT_DEFAULT,
 				letterSpacing: -6, // value needed by font
 				fontWeight: 'lighter',
 				fill: 0x000000,
@@ -116,7 +131,7 @@ export class StartMenu extends Popup {
 					color: 0x000000,
 					width: 3,
 				},
-				fontFamily: Fonts.FONT_DEFAULT_FAMILY
+				...Fonts.FONT_DEFAULT
 			},
 			downOffset: 3,
 			layoutExtra: {
