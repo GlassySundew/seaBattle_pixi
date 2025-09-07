@@ -6,7 +6,7 @@ import {
 import "@pixi/layout";
 import { LayoutContainer } from "@pixi/layout/components";
 import { Fonts } from "src/Const";
-import { ClientGame } from "src/net/ClientGame";
+import { ClientGame } from "src/ClientGame";
 import { StatefulButton } from "src/ui/elements/StatefulButton";
 import { Popup, PopupOptions } from "src/ui/Popup";
 
@@ -40,13 +40,7 @@ export class StartMenu extends Popup {
 				down: 'button_rectangle_depth_gloss_down.png',
 			},
 			label: "start new game",
-			labelStyle: {
-				stroke: {
-					color: 0x000000,
-					width: 3,
-				},
-				...Fonts.FONT_DEFAULT
-			},
+			labelStyle: { ...Fonts.FONT_DEFAULT, },
 			downOffset: 3,
 		});
 
@@ -63,7 +57,8 @@ export class StartMenu extends Popup {
 		const inputContainer = new LayoutContainer({
 			layout: {
 				width: "intrinsic",
-				height: "intrinsic",
+				height: "auto",
+				alignContent: "center"
 			}
 		});
 		const bg = Texture.from('check_square_grey_square.png');
@@ -78,20 +73,17 @@ export class StartMenu extends Popup {
 			padding: 3,
 			textStyle: {
 				...Fonts.FONT_DEFAULT,
-				letterSpacing: -6, // value needed by font
-				fontWeight: 'lighter',
-				fill: 0x000000,
+				fill: 0x0,
 				stroke: {
-					color: "#000000",
-					width: 0.01
-				}
+					width: 1,
+				},
 			},
 			align: "center",
 			placeholder: "code",
 			maxLength: 5
 		});
-		input.width = 120;
-		input.height = 60;
+		input.width = 140;
+		input.height = 80;
 		inputContainer.addChild(input);
 
 		return inputContainer;
@@ -126,13 +118,7 @@ export class StartMenu extends Popup {
 				down: 'button_rectangle_depth_gloss_down.png',
 			},
 			label: "join game",
-			labelStyle: {
-				stroke: {
-					color: 0x000000,
-					width: 3,
-				},
-				...Fonts.FONT_DEFAULT
-			},
+			labelStyle: { ...Fonts.FONT_DEFAULT, },
 			downOffset: 3,
 			layoutExtra: {
 				width: '100%',

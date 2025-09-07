@@ -10,6 +10,7 @@ import {
 	Texture
 } from "pixi.js";
 import { AppSingleton } from "../app";
+import { DEFAULT_LAYOUT_TEXT_PROPS } from "src/Const";
 
 export type ButtonState = "up" | "over" | "down" | "disabled";
 
@@ -133,22 +134,7 @@ export class StatefulButton extends Container {
 
 		if (opts.label) {
 
-			this.labelText = new LayoutText({
-				text: opts.label,
-				style: new TextStyle({
-					fill: 0xffffff,
-					fontSize: 16,
-					fontWeight: "600",
-					...opts.labelStyle,
-					letterSpacing : 0
-				}),
-				layout: {
-					objectFit: 'none',
-					width: "intrinsic",
-					height: "intrinsic",
-				},
-			});
-			this.row.addChild(this.labelText);
+			this.setLabel(opts.label, opts.labelStyle);
 		}
 
 		this.on("pointerover", this.onOver, this);
@@ -177,20 +163,20 @@ export class StatefulButton extends Container {
 		return this.state == "disabled";
 	}
 
-	public setLabel(text: string) {
+	public setLabel(text: string, style?: Partial<TextStyle>) {
 
-		if (!this.labelText) {
+		if (this.labelText) {
 
-			this.labelText = new LayoutText({
-				text: text,
-				style: new TextStyle({ fill: 0xffffff, fontSize: 16, fontWeight: "600" }),
-				layout: { width: "intrinsic", height: "intrinsic" },
-			});
-			this.row.addChild(this.labelText);
-		} else {
-
-			this.labelText.label = text;
+			this.labelText.slot.text = text;
+			return;
 		}
+
+		this.labelText = new LayoutText({
+			text: text,
+			style: new TextStyle(style),
+			layout: DEFAULT_LAYOUT_TEXT_PROPS,
+		});
+		this.row.addChild(this.labelText);
 	}
 
 	public setIcon(tex: Texture | string | undefined) {

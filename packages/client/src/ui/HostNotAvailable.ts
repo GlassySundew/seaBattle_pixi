@@ -12,6 +12,7 @@ export class HostNotAvailable extends Popup {
 		const text = new LayoutText({
 			text: "host unreachable.",
 			layout: {
+				margin: 10,
 				width: "intrinsic",
 				objectFit: "none"
 			},

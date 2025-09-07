@@ -2,7 +2,7 @@ import '@pixi/layout';
 
 import { TextureStyle } from "pixi.js";
 import { AssetManager } from 'src/AssetManager';
-import { ClientGame } from 'src/net/ClientGame';
+import { ClientGame } from 'src/ClientGame';
 import { AppSingleton } from 'src/ui/app';
 
 (async () => {
@@ -16,13 +16,12 @@ import { AppSingleton } from 'src/ui/app';
 
 	await AssetManager.instance.preload({
 		spritesheets: [
-			'assets/ui/ui.json',
-			'assets/Kenney Future Narrow.ttf',
+			'assets/ui/ui.json'
 		],
 		fonts: [
 			{
-				family: 'Kenney Future Narrow',
-				url: 'assets/Kenney Future Narrow.ttf',
+				family: 'Lookout 7',
+				url: 'assets/Lookout 7.ttf',
 			},
 		],
 	});

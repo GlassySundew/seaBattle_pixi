@@ -10,8 +10,9 @@ import {
 	TextStyle,
 	Texture
 } from "pixi.js";
-import { Fonts } from "src/Const";
+import { DEFAULT_LAYOUT_TEXT_PROPS, Fonts } from "src/Const";
 import { AppSingleton } from "src/ui/app";
+import { Closeable } from "src/ui/Closeable";
 
 export type PopupOptions = {
 
@@ -20,7 +21,7 @@ export type PopupOptions = {
 	isCloseable?: boolean;
 };
 
-export class Popup extends Container {
+export class Popup extends Container implements Closeable {
 
 	private backdrop?: Graphics;
 	private panel!: LayoutContainer;
@@ -154,24 +155,15 @@ export class Popup extends Container {
 		if (opts.title) {
 
 			const titleText = new LayoutText({
-				visible: true,
 				text: opts.title,
 				style: new TextStyle({
 					...Fonts.FONT_DEFAULT,
-					fill: 0x000000,
-					fontSize: 20,
+					fontWeight: 'normal',
 				}),
-				layout: {
-					paddingBottom: 10,
-					objectFit: 'none',
-					width: 'intrinsic',
-					height: 'intrinsic',
-				}
+				layout: DEFAULT_LAYOUT_TEXT_PROPS
 			});
 			this.contentContainer.addChild(titleText);
 		}
-
-		AppSingleton.instance.get().renderer.layout.update(this);
 	}
 
 	private refreshLayout() {

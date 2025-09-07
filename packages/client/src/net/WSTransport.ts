@@ -18,16 +18,18 @@ export class WSTransport {
 			ws.addEventListener('open', () => resolve());
 			ws.addEventListener('error', (e) => reject(e));
 			ws.addEventListener('message', (ev) => {
+
+				console.log("got message from server: " + JSON.stringify(ev.data));
+
 				try {
 					const m = JSON.parse(ev.data as string) as ServerMsg;
 					for (const l of this.listeners)
 						l(m);
 				} catch {
-					// ignore parse errors in demo
 				}
 			});
+
 			ws.addEventListener('close', () => {
-				// optional: notify listeners of disconnect
 			});
 		});
 	}

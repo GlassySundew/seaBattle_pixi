@@ -1,13 +1,18 @@
 import { GameId, PlayerId } from './ids';
 
+export type Seat = 0 | 1;
+
 export type Coord = { x: number; y: number };
+
 export type Orientation = 'H' | 'V';
+
 export type CellShot = 'Unknown' | 'Miss' | 'Hit';
+
 export type Phase = 'Lobby' | 'Placing' | 'InProgress' | 'Finished';
 
-export type ShipType = 'Carrier' | 'Battleship' | 'Cruiser' | 'Submarine' | 'Destroyer';
+export type ShipType = 'Carrier' | 'Battleship' | 'Cruiser' | 'Destroyer';
 
-export interface ShipSpec { type: ShipType; length: number; }
+export interface ShipSpec { type: ShipType; length: number; amount: number }
 
 export interface ShipPlacement {
 
@@ -36,7 +41,6 @@ export interface Rules {
 	board: { width: number; height: number };
 	fleet: ShipSpec[];
 	allowAdjacent: boolean;
-	salvo: boolean;
 }
 
 export class Game {
@@ -45,9 +49,8 @@ export class Game {
 		public readonly id: GameId,
 		public readonly rules: Rules,
 		public readonly players: [PlayerState | null, PlayerState | null],
-		public readonly version: number,
 		public turnIndex: 0 | 1,
 		public phase: Phase,
-		public winner?: PlayerId,
+		public winner?: PlayerId | null,
 	) { }
 }
