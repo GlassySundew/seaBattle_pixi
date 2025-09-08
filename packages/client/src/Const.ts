@@ -3,6 +3,11 @@ import { ContainerOptions } from "pixi.js";
 
 export class SeaBattleParams {
 
+	/**
+	 * ширина палубы на спрайте
+	 */
+	public static readonly SHIP_BASE_WIDTH = 27;
+
 	public static readonly BG_COLOR = 0xf7f5d8;
 	public static readonly PRIMARY_COLOR = 0xf2d5aa;
 

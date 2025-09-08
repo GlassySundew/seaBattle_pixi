@@ -1,7 +1,11 @@
 import { Container, Graphics } from "pixi.js";
 import { SeaBattleParams } from "src/Const";
+import { worldToGrid, insideGrid, gridToWorld } from "src/ui/placementHelpers";
 
 export class SeaBattleField extends Container {
+
+	private previewLayer: Graphics = new Graphics();
+	public readonly shipsLayer = new Container();
 
 	constructor(
 		private readonly sizeX: number,
@@ -11,6 +15,9 @@ export class SeaBattleField extends Container {
 		super({ layout: { width: "intrinsic", height: "intrinsic" } });
 
 		this.drawField();
+
+		this.addChild(this.previewLayer);
+		this.addChild(this.shipsLayer);
 	}
 
 	drawField() {
@@ -60,5 +67,25 @@ export class SeaBattleField extends Container {
 		}
 
 		this.addChild(graphics);
+	}
+
+	gridUnderPointer(globalX: number, globalY: number) {
+
+		const local = this.toLocal({ x: globalX, y: globalY });
+		const g = worldToGrid(local.x, local.y, SeaBattleParams.TILE_SIZE);
+		if (!insideGrid(g.x, g.y, this.sizeX, this.sizeY)) return null;
+		return g;
+	}
+
+	clearPreview() {
+		this.previewLayer.clear();
+	}
+
+	get pixelWidth() {
+		return this.sizeX * SeaBattleParams.TILE_SIZE;
+	}
+
+	get pixelHeight() {
+		return this.sizeY * SeaBattleParams.TILE_SIZE;
 	}
 }
