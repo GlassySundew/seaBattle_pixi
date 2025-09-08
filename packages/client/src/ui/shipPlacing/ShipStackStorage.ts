@@ -1,6 +1,6 @@
 import { Rules, ShipSpec } from "@common/model/types";
 import { Container, Sprite } from "pixi.js";
-import { ShipSpriteFactory } from "src/ui/ShipSpriteFactory";
+import { ShipSpriteFactory } from "src/ui/shipPlacing/ShipSpriteFactory";
 
 export class ShipStackStorage extends Container {
 

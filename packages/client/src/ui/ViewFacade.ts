@@ -1,11 +1,11 @@
 import { Rules } from "@common/model/types";
 import { ClientGame, LobbyState } from "src/ClientGame";
-import { AwaitingOpponent } from "src/ui/AwaitingOpponent";
-import { ConnectingProgress } from "src/ui/ConnectingMenu";
-import { HostNotAvailable } from "src/ui/HostNotAvailable";
+import { AwaitingOpponent } from "src/ui/popups/AwaitingOpponent";
+import { ConnectingProgress } from "src/ui/popups/ConnectingMenu";
+import { HostNotAvailable } from "src/ui/popups/HostNotAvailable";
 import { Popup } from "src/ui/Popup";
-import { ShipPlacement } from "src/ui/ShipPlacement";
-import { StartMenu } from "src/ui/StartMenu";
+import { ShipPlacement } from "src/ui/shipPlacing/ShipPlacement";
+import { StartMenu } from "src/ui/popups/StartMenu";
 
 export class ViewFacade {
 

@@ -86,7 +86,7 @@ export class AwaitingOpponent extends Popup {
 		this.contentContainer.addChild(button);
 
 		button.on("pressed", () => {
-			
+
 			navigator.clipboard.writeText(buildInviteURL(this.lobby.code));
 			button.setLabel("copied!");
 		});

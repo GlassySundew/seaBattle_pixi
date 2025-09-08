@@ -4,9 +4,9 @@ import { Container, Graphics, TextStyle, Texture } from "pixi.js";
 import { title } from "process";
 import { DEFAULT_LAYOUT_TEXT_PROPS, Fonts, SeaBattleParams } from "src/Const";
 import { AppSingleton } from "src/ui/app";
-import { PlacementController, PlacementState } from "src/ui/PlacementController";
-import { SeaBattleField } from "src/ui/SeaBattleField";
-import { ShipStackStorage } from "src/ui/ShipStackStorage";
+import { PlacementController, PlacementState } from "src/ui/shipPlacing/PlacementController";
+import { SeaBattleField } from "src/ui/shipPlacing/SeaBattleField";
+import { ShipStackStorage } from "src/ui/shipPlacing/ShipStackStorage";
 
 
 export class ShipPlacement extends Container {
