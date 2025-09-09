@@ -19,8 +19,6 @@ export class WSTransport {
 			ws.addEventListener('error', (e) => reject(e));
 			ws.addEventListener('message', (ev) => {
 
-				console.log("got message from server: " + JSON.stringify(ev.data));
-
 				try {
 					const m = JSON.parse(ev.data as string) as ServerMsg;
 					for (const l of this.listeners)

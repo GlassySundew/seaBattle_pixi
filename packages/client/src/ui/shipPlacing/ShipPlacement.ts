@@ -11,6 +11,8 @@ import { ShipStackStorage } from "src/ui/shipPlacing/ShipStackStorage";
 
 export class ShipPlacement extends Container {
 
+	public readonly allShipsPlaced: Promise<PlacementState['placed']>;
+
 	private placementState: PlacementState = { placed: [] };
 
 	constructor(private readonly rules: Rules) {
@@ -59,30 +61,21 @@ export class ShipPlacement extends Container {
 		const app = AppSingleton.instance.get();
 		app.stage.addChild(this);
 
+		let shipsLeftToPlace = shipStorage.ships.length;
+		let resolve: (_: PlacementState['placed']) => void;
+		this.allShipsPlaced = new Promise((res, rej) => resolve = res);
+
 		const controller = new PlacementController(
 			field,
 			app.stage,
 			this.placementState,
-			({ type, start, orientation, cells }) => {
-				// 1) Update model/state
-				// this.placementState.placed.push({ type, cells });
+			({ type, start, orientation }) => {
+				if (--shipsLeftToPlace <= 0) {
 
-				// // 2) Draw permanently on field (simple rects; replace with your ship sprite)
-				// const paint = new Graphics()
-				// 	.beginFill(0x3a86ff, 0.5)
-				// for (const c of cells) {
-				// 	paint.drawRect(
-				// 		c.x * SeaBattleParams.TILE_SIZE,
-				// 		c.y * SeaBattleParams.TILE_SIZE,
-				// 		SeaBattleParams.TILE_SIZE,
-				// 		SeaBattleParams.TILE_SIZE
-				// 	);
-				// }
-				// paint.endFill();
-				// field.addChild(paint);
+					console.log("trigger");
 
-				// 3) Optionally notify server here (command: PlaceShip)
-				// send({ t: 'PlaceShip', shipType: type, start, orientation })
+					resolve(this.placementState.placed);
+				}
 			}
 		);
 

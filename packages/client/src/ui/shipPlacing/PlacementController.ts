@@ -6,7 +6,16 @@ import { AppSingleton } from "src/ui/app";
 import { canPlaceBasic, cellsFor, gridToWorld } from "src/ui/placementHelpers";
 
 export interface PlacementState {
-	placed: { cells: { x: number; y: number }[]; type: string; sprite: Sprite; }[];
+
+	placed: {
+		start: { x: number, y: number },
+		cells: {
+			x: number;
+			y: number
+		}[];
+		length: number;
+		orientation: Orientation
+	}[];
 }
 
 export class PlacementController {
@@ -27,10 +36,19 @@ export class PlacementController {
 		private field: SeaBattleField,
 		private overlay: Container,
 		private state: PlacementState,
-		private onPlaced: (p: { type: string; start: { x: number; y: number }; orientation: Orientation; cells: { x: number; y: number }[] }) => void,
+		private onPlaced: (
+			p: {
+				type: string;
+				start: { x: number; y: number };
+				orientation: Orientation;
+			}
+		) => void,
 	) {
+
 		window.addEventListener('keydown', (e) => {
+
 			if (!this.dragging) return;
+
 			if (e.key.toLowerCase() === 'r') {
 				this.toggleOrientation();
 				this.onPointerMove(this.lastCursorPos.x, this.lastCursorPos.y);
@@ -194,7 +212,12 @@ export class PlacementController {
 				}
 			}
 
-			this.state.placed.push({ cells, type: spec.type, sprite });
+			this.state.placed.push({
+				start: { x: g.x, y: g.y },
+				cells,
+				length: spec.length,
+				orientation
+			});
 
 			this.overlay.removeChild(sprite);
 			this.field.shipsLayer.addChild(sprite);
@@ -208,7 +231,7 @@ export class PlacementController {
 			sprite.eventMode = "none";
 			this.tintSprite(sprite, 0xffffff, 1);
 
-			this.onPlaced({ type: spec.type, start: { x: g.x, y: g.y }, orientation, cells });
+			this.onPlaced({ type: spec.type, start: { x: g.x, y: g.y }, orientation });
 			this.overlay.layout.invalidateRoot();
 			this.overlay.layout.forceUpdate();
 		};

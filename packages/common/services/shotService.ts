@@ -1,5 +1,5 @@
 import { DomainError } from '../model/errors';
-import { Board, Coord, PlayerState, ShipPlacement } from '../model/types';
+import { Board, Coord, PlayerState, ShipPlacement, Size } from '../model/types';
 import { Result, ok, err } from '../util/result';
 
 export type ShotOutcome = { kind: 'Miss' } | { kind: 'Hit' } | { kind: 'Sunk', ship: ShipPlacement };
@@ -7,6 +7,7 @@ export type ShotOutcome = { kind: 'Miss' } | { kind: 'Hit' } | { kind: 'Sunk', s
 export function resolveShot(
 	target: PlayerState,
 	targetBoard: Board,
+	boardSize: Size,
 	at: Coord
 ):
 	Result<
@@ -14,9 +15,9 @@ export function resolveShot(
 		DomainError.OutOfBounds | DomainError.CellAlreadyShot
 	> {
 
-	const idx = at.y * targetBoard.width + at.x;
+	const idx = at.y * boardSize.width + at.x;
 
-	if (at.x < 0 || at.y < 0 || at.x >= targetBoard.width || at.y >= targetBoard.height)
+	if (at.x < 0 || at.y < 0 || at.x >= boardSize.width || at.y >= boardSize.height)
 		return err(DomainError.OutOfBounds);
 
 	if (targetBoard.shots[idx] !== 'Unknown')
@@ -30,7 +31,7 @@ export function resolveShot(
 
 	const isHitCell = (c: Coord) => (c.x === at.x && c.y === at.y);
 	const alreadyHits = (cell: Coord) => {
-		const i = cell.y * targetBoard.width + cell.x;
+		const i = cell.y * boardSize.width + cell.x;
 		return targetBoard.shots[i] === 'Hit';
 	};
 	const afterHits = hitShip.cells.filter(c => alreadyHits(c) || isHitCell(c));

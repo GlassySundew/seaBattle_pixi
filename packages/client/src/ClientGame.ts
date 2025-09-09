@@ -12,7 +12,8 @@ export type ClientPhase =
 	| 'LobbyNotFound'
 	| 'Lobby'
 	| 'Placing'
-	| 'InProgress'
+	| 'WaitingForEnemyTurn'
+	| 'Firing'
 	| 'Finished'
 	;
 
@@ -21,7 +22,6 @@ export interface LobbyState {
 	lobbyId: string;
 	code?: string;
 	seat?: 0 | 1;
-	status?: 'WaitingForOpponent' | 'ReadyToStart';
 }
 
 export class ClientGame {
@@ -68,14 +68,10 @@ export class ClientGame {
 			switch (state.phase) {
 				case "Lobby":
 
-					switch (state.lobby.status) {
-						case "WaitingForOpponent":
-							this.currentCloseable.close(() => {
-								this.currentCloseable =
-									this.viewFacade.showAwaitingOpponentPopup(state.lobby);
-							});
-							break;
-					}
+					this.currentCloseable.close(() => {
+						this.currentCloseable =
+							this.viewFacade.showAwaitingOpponentPopup(state.lobby);
+					});
 					break;
 				case "LobbyNotFound":
 
@@ -101,7 +97,23 @@ export class ClientGame {
 
 	createPlacementField(rules: Rules) {
 
-		this.currentCloseable = this.viewFacade.showPlacingWindow(rules);
+		const shipPlaceWindow = this.viewFacade.showPlacingWindow(rules);
+		this.currentCloseable = shipPlaceWindow;
+
+		shipPlaceWindow.allShipsPlaced.then((list) => {
+
+			this.currentCloseable.close(() => {
+
+				this.currentCloseable = this.viewFacade.showMessagePopup(
+					"Your ships are placed, waiting for your opponent to do too"
+				);
+				this.transport.send({
+					t: "PlaceShips",
+					list: list,
+					lobbyId: this.store.getState().lobby.lobbyId
+				});
+			});
+		});
 	}
 
 	mapTransport() {
@@ -131,8 +143,8 @@ export class ClientGame {
 		}
 
 		this.currentCloseable.close(() =>
-			this.currentCloseable = this.viewFacade.showPlacingWindow(DEFAULT_GAME_RULES)
-			// this.currentCloseable = this.viewFacade.showMainMenu(this)
+			// this.createPlacementField(DEFAULT_GAME_RULES)
+			this.currentCloseable = this.viewFacade.showMainMenu(this)
 		);
 	}
 }

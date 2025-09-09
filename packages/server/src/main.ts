@@ -4,8 +4,11 @@ import { ServerMsg, ClientMsg } from '@common/messages/handshake';
 import { Game, Seat } from '@common/model/types';
 import { GameId, PlayerId } from '@common/model/ids';
 import { DEFAULT_GAME_RULES } from '@common/model/const';
-import { applyCommand } from '@common/model/game';
+import { applyCommand, areAllShipsPlaced } from '@common/model/game';
 import { CommandType } from '@common/messages/commands';
+import { DomainEvent } from '@common/messages/events';
+import { Err, Result } from '@common/util/result';
+import { DomainError } from '@common/model/errors';
 
 type Player = { ws: WebSocket; id: string };
 
@@ -46,7 +49,13 @@ function createLobby(clientWs: WebSocket): Lobby {
 			return code;
 		})(),
 		game: new Game(
-			randomUUID() as GameId, DEFAULT_GAME_RULES, [null, null], 0, 'Lobby', null
+			randomUUID() as GameId,
+			DEFAULT_GAME_RULES,
+			[null, null],
+			[{ shots: [] }, { shots: [] }],
+			0,
+			'Lobby',
+			null
 		),
 		players: [null, null],
 	};
@@ -56,14 +65,27 @@ function createLobby(clientWs: WebSocket): Lobby {
 	return lobby;
 }
 
-function occupySeat(lobby: Lobby, seat: Seat, ws: WebSocket): Player {
+function checkDomainResult(ws: WebSocket, result: Result<{ events: DomainEvent[] }, DomainError>) {
+
+	if (result.ok) {
+
+		return result.value.events;
+	}
+	if (!result.ok) {
+
+		send(ws, { t: 'Error', reason: (result as any).error });
+		return null;
+	}
+}
+
+function occupySeat(lobby: Lobby, seat: Seat, ws: WebSocket): DomainEvent[] {
 
 	const player: Player = { ws, id: randomUUID() };
 	lobby.players[seat] = player;
 	(ws as any).__lobbyId = lobby.id;
 	(ws as any).__playerId = player.id;
 
-	applyCommand(
+	const result = applyCommand(
 		lobby.game,
 		{
 			type: CommandType.JoinGame,
@@ -71,12 +93,12 @@ function occupySeat(lobby: Lobby, seat: Seat, ws: WebSocket): Player {
 		}
 	);
 
-	return player;
+	return checkDomainResult(ws, result);
 }
 
 function startGame(lobby: Lobby) {
 
-	const msg: ServerMsg = { t: 'GameStarted', lobbyId: lobby.id, game: lobby.game };
+	const msg: ServerMsg = { t: 'PlacementStarted', lobbyId: lobby.id, game: lobby.game };
 
 	send(lobby.players[0].ws, msg);
 	send(lobby.players[1].ws, msg);
@@ -97,11 +119,6 @@ const wss = new WebSocketServer({ port: 23456 }, () => {
 	console.log(`WS server listening on ws://localhost:23456`);
 });
 
-function isLobbyFull(lobby: Lobby) {
-
-	return !lobby.players.includes(null);
-}
-
 wss.on('connection', (ws: any) => {
 
 	ws.on('message', (raw: any) => {
@@ -119,7 +136,7 @@ wss.on('connection', (ws: any) => {
 			return respondWithError();
 		}
 
-		if (msg.t === 'CreateLobby') {
+		if (msg.t == 'CreateLobby') {
 
 			const lobby = createLobby(ws);
 			occupySeat(lobby, 0, ws);
@@ -132,10 +149,11 @@ wss.on('connection', (ws: any) => {
 					status: 'WaitingForOpponent'
 				}
 			);
+
 			return;
 		}
 
-		if (msg.t === 'JoinLobbyByCode') {
+		if (msg.t == 'JoinLobbyByCode') {
 
 			if (!msg.code)
 				return respondWithError();
@@ -150,19 +168,63 @@ wss.on('connection', (ws: any) => {
 			if (seat === null)
 				return send(ws, { t: 'LobbyFull', code });
 
-			occupySeat(lobby, seat, ws);
-			send(ws, { t: 'LobbyJoined', lobbyId: lobby.id, seat });
+			const events = occupySeat(lobby, seat, ws);
 
-			if (
-				lobby.game.phase == 'Lobby'
-				&& firstFreeSeat(lobby) == null
-			)
+			if (events && events.some(ele => ele.type == 'StartPlacingPhase'))
 				startGame(lobby);
 
 			return;
 		}
 
-		send(ws, { t: 'Error', reason: 'Unsupported message for handshake phase' });
+		if (msg.t == "PlaceShips") {
+
+			const lobby = lobbiesById.get(msg.lobbyId);
+
+			if (!lobby)
+				return send(ws, { t: 'LobbyNotFound', code: '' });
+
+			for (let ship of msg.list) {
+
+				const cmdResult = applyCommand(
+					lobby.game,
+					{
+						type: CommandType.PlaceShip,
+						shipLength: ship.length,
+						orientation: ship.orientation,
+						playerId: ws.__playerId,
+						start: ship.start
+					});
+
+				if (!checkDomainResult(ws, cmdResult))
+					return send(ws, { t: 'Error', reason: (cmdResult as Err<DomainError>).error });
+			}
+
+			console.log('are all ships placed ? ' + areAllShipsPlaced(lobby.game));
+
+			if (areAllShipsPlaced(lobby.game)) {
+
+				const cmdResult = applyCommand(lobby.game, { type: CommandType.StartGame });
+				if (cmdResult.ok) {
+
+					for (let [i, player] of lobby.players.entries()) {
+
+						send(player.ws, { t: 'GameStarted', yourTurn: i == lobby.game.turnIndex });
+					}
+				} else {
+
+					console.log("failed to start game after placements,: " + JSON.stringify(cmdResult));
+				}
+			}
+
+			return;
+		}
+
+		send(
+			ws,
+			{
+				t: 'Error',
+				reason: 'Unsupported message for handshake phase: ' + (msg as any).t
+			});
 	});
 
 	ws.on('close', () => {
@@ -178,6 +240,11 @@ wss.on('connection', (ws: any) => {
 				lobby.players[i] = null;
 			}
 		}
+
+		applyCommand(
+			lobby.game,
+			{ type: CommandType.PlayerLeft, playerId: ws.__playerId }
+		);
 
 		if (!lobby.players[0] && !lobby.players[1]) {
 			lobbiesById.delete(lobby.id);

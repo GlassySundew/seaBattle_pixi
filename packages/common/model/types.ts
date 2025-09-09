@@ -24,8 +24,6 @@ export interface ShipPlacement {
 
 export interface Board {
 
-	width: number;
-	height: number;
 	shots: CellShot[];
 }
 
@@ -33,12 +31,17 @@ export interface PlayerState {
 
 	id: PlayerId;
 	placed: ShipPlacement[];
-	ready: boolean;
+	placedByShipLength: { [key: number]: number };
+}
+
+export type Size = {
+
+	width: number; height: number
 }
 
 export interface Rules {
 
-	board: { width: number; height: number };
+	board: Size;
 	fleet: ShipSpec[];
 	allowAdjacent: boolean;
 }
@@ -49,6 +52,7 @@ export class Game {
 		public readonly id: GameId,
 		public readonly rules: Rules,
 		public readonly players: [PlayerState | null, PlayerState | null],
+		public readonly boards: [Board, Board],
 		public turnIndex: 0 | 1,
 		public phase: Phase,
 		public winner?: PlayerId | null,

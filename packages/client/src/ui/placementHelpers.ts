@@ -1,4 +1,4 @@
-export type Orientation = 'H' | 'V';
+import { Orientation } from "@common/model/types";
 
 export function gridToWorld(x: number, y: number, tile: number) {
 	return { x: x * tile, y: y * tile };

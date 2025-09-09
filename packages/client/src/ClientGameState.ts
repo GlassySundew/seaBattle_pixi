@@ -40,7 +40,7 @@ export class ClientGameState {
 
 				this.state = {
 					phase: 'Lobby',
-					lobby: { lobbyId: msg.lobbyId, code: msg.code, status: 'WaitingForOpponent' },
+					lobby: { lobbyId: msg.lobbyId, code: msg.code },
 				};
 				break;
 
@@ -52,12 +52,20 @@ export class ClientGameState {
 
 				break;
 
+			case "PlacementStarted":
+
+				this.state.phase = "Placing";
+				this.state.game = msg.game;
+				this.state.lobby = {
+					lobbyId: msg.lobbyId
+				};
+
+				break;
+
 			case "GameStarted":
 
-				this.state = {
-					phase: "Placing",
-					game: msg.game
-				}
+				this.state.phase = msg.yourTurn ? "Firing" : "WaitingForEnemyTurn";
+
 				break;
 
 			default:

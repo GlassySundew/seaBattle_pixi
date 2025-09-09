@@ -1,13 +1,23 @@
-import { Game } from "../model/types";
+import { Game, Orientation } from "../model/types";
 
 export type ClientMsg =
 	| { t: 'CreateLobby'; rulesPreset?: 'Classic' }
-	| { t: 'JoinLobbyByCode'; code: string };
+	| { t: 'JoinLobbyByCode'; code: string }
+	| {
+		t: 'PlaceShips';
+		list: {
+			start: { x: number, y: number },
+			orientation: Orientation,
+			length: number
+		}[],
+		lobbyId: string
+	}
+	;
 
 export type ServerMsg =
 	| { t: 'LobbyCreated'; lobbyId: string; code: string; status: 'WaitingForOpponent' }
-	| { t: 'LobbyJoined'; lobbyId: string; seat: 0 | 1 }
 	| { t: 'LobbyNotFound'; code: string }
 	| { t: 'LobbyFull'; code: string }
-	| { t: 'GameStarted'; lobbyId: string; game: Game }
+	| { t: 'PlacementStarted'; lobbyId: string; game: Game }
+	| { t: 'GameStarted'; yourTurn: boolean }
 	| { t: 'Error'; reason: string };
