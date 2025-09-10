@@ -28,7 +28,7 @@ export class ShipStackStorage extends Container {
 
 			for (let i = 0; i < shipConfig.amount; i++) {
 
-				const sprite = ShipSpriteFactory.create(shipConfig);
+				const sprite = ShipSpriteFactory.create(shipConfig.length);
 
 				sprite.layout = {
 					width: "intrinsic",

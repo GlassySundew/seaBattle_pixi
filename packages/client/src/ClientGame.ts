@@ -1,11 +1,12 @@
-import { ClientGameState } from "src/ClientGameState";
-import { Popup } from "src/ui/Popup";
-import { ViewFacade } from "src/ui/ViewFacade";
-import { WSTransport } from "./net/WSTransport";
-import { extractJoinCode } from "src/util/referral";
-import { Closeable } from "src/ui/Closeable";
 import { Rules } from "@common/model/types";
-import { DEFAULT_GAME_RULES } from "@common/model/const";
+import { ClientGameState } from "src/ClientGameState";
+import { ModalController } from "src/ui/ModalCoordinator";
+import { ViewFacade } from "src/ui/ViewFacade";
+import { extractJoinCode } from "src/util/referral";
+import { WSTransport } from "./net/WSTransport";
+import { FiringWindow } from "src/ui/firing/FiringWindow";
+import { FiringReceiveWindow } from "src/ui/fireReceive/FiringReceiveWindow";
+import { ShipPlacementWindow } from "src/ui/shipPlacing/ShipPlacementWindow";
 
 export type ClientPhase =
 	'Disconnected'
@@ -14,7 +15,8 @@ export type ClientPhase =
 	| 'Placing'
 	| 'WaitingForEnemyTurn'
 	| 'Firing'
-	| 'Finished'
+	| 'Won'
+	| 'Lost'
 	;
 
 export interface LobbyState {
@@ -26,17 +28,17 @@ export interface LobbyState {
 
 export class ClientGame {
 
-	store: ClientGameState;
-	transport: WSTransport;
-	viewFacade: ViewFacade;
-
-	currentCloseable: Closeable;
+	private store: ClientGameState;
+	private transport: WSTransport;
+	private viewFacade: ViewFacade;
+	private modal: ModalController;
 
 	constructor(url: string = "ws://localhost:23456") {
 
 		this.store = new ClientGameState();
 		this.transport = new WSTransport(url);
 		this.viewFacade = new ViewFacade();
+		this.modal = new ModalController();
 
 		this.mapTransport();
 		this.mapGameState();
@@ -68,25 +70,60 @@ export class ClientGame {
 			switch (state.phase) {
 				case "Lobby":
 
-					this.currentCloseable.close(() => {
-						this.currentCloseable =
-							this.viewFacade.showAwaitingOpponentPopup(state.lobby);
-					});
+					this.modal.switchTo(() =>
+						this.viewFacade.showAwaitingOpponentPopup(state.lobby)
+					);
 					break;
 				case "LobbyNotFound":
 
-					this.currentCloseable.close(() => {
-						this.currentCloseable =
-							this.viewFacade.showMessagePopup("Lobby has not been found :(");
+					this.modal.switchTo(() => {
+						return this.viewFacade.showMessagePopup("Lobby has not been found :(");
 					});
 					break;
 
 				case "Placing":
 
-					this.currentCloseable.close(() => {
+					if (!(this.modal.getCurrent() instanceof ShipPlacementWindow))
+						this.modal.switchTo(() => {
 
-						this.createPlacementField(state.game.rules);
-					});
+							return this.createPlacementField(state.game.rules);
+						});
+					break;
+
+				case "Firing":
+
+					if (!(this.modal.getCurrent() instanceof FiringWindow))
+						this.modal.switchTo(() => {
+
+							return this.createFiringWindow();
+						});
+					break;
+
+				case "WaitingForEnemyTurn":
+
+					if (!(this.modal.getCurrent() instanceof FiringReceiveWindow))
+						this.modal.switchTo(() => {
+
+							return this.createReceiveFireWindow();
+						});
+					break;
+
+				case "Lost":
+
+					this.modal.switchTo(() => {
+
+						return this.viewFacade.showMessagePopup("You lost :(");
+					})
+
+					break;
+
+				case "Won":
+
+					this.modal.switchTo(() => {
+
+						return this.viewFacade.showMessagePopup("Congratulations! You win!");
+					})
+
 					break;
 
 				default:
@@ -95,25 +132,93 @@ export class ClientGame {
 		}, false);
 	}
 
+	createFiringWindow() {
+
+		const state = this.store.getState();
+
+		const window = this.viewFacade.showFiringWindow(
+			state.game.rules,
+			state.game.boards[1 - state.lobby.seat].shots,
+			(coord) =>
+				this.transport.send({
+					t: "Fire",
+					coord: coord,
+					lobbyId: state.lobby.lobbyId
+				})
+		);
+
+		const unsub = this.store.subscribe((s) => {
+
+			if (s.phase !== "Firing") {
+
+				unsub();
+				return;
+			}
+
+			const shots = s.game.boards[1 - s.lobby.seat].shots;
+			window.updateShots(shots);
+			window.updateHeader(s.lastShot.result + "!");
+
+			if (s.lastShot.result != "Miss") {
+
+				window.createPin();
+			}
+		}, false);
+
+		return window;
+	}
+
+	createReceiveFireWindow() {
+
+		const state = this.store.getState();
+
+		const window = this.viewFacade.showFireReceiveWindow(
+			state.game.rules,
+			state.game.players[state.lobby.seat].placed,
+			state.game.boards[state.lobby.seat].shots
+		);
+
+		const unsub = this.store.subscribe((s) => {
+
+			if (s.phase !== "WaitingForEnemyTurn") {
+
+				unsub();
+				return;
+			}
+
+			const shots = s.game.boards[s.lobby.seat].shots;
+			window.updateHeader(s.lastShot.result + "!");
+			window.updateShots(shots);
+
+		}, false);
+
+		return window;
+	}
+
 	createPlacementField(rules: Rules) {
 
 		const shipPlaceWindow = this.viewFacade.showPlacingWindow(rules);
-		this.currentCloseable = shipPlaceWindow;
 
 		shipPlaceWindow.allShipsPlaced.then((list) => {
 
-			this.currentCloseable.close(() => {
+			this.store.setFleet(list);
 
-				this.currentCloseable = this.viewFacade.showMessagePopup(
+			this.transport.send({
+				t: "PlaceShips",
+				list: list,
+				lobbyId: this.store.getState().lobby.lobbyId
+			});
+
+			this.modal.switchTo(() => {
+
+				return this.viewFacade.showMessagePopup(
 					"Your ships are placed, waiting for your opponent to do too"
 				);
-				this.transport.send({
-					t: "PlaceShips",
-					list: list,
-					lobbyId: this.store.getState().lobby.lobbyId
-				});
+
 			});
 		});
+
+		return shipPlaceWindow;
 	}
 
 	mapTransport() {
@@ -126,12 +231,12 @@ export class ClientGame {
 
 	async connect() {
 
-		this.currentCloseable = this.viewFacade.showConnectingProgressPopup();
+		this.modal.switchTo(() => this.viewFacade.showConnectingProgressPopup());
 
 		try {
 			await this.transport.connect();
 		} catch (error) {
-			this.currentCloseable.close(() => this.viewFacade.showHostUnreachable());
+			this.modal.switchTo(() => this.viewFacade.showHostUnreachable());
 			return;
 		}
 
@@ -142,9 +247,23 @@ export class ClientGame {
 			return;
 		}
 
-		this.currentCloseable.close(() =>
-			// this.createPlacementField(DEFAULT_GAME_RULES)
-			this.currentCloseable = this.viewFacade.showMainMenu(this)
-		);
+		this.modal.switchTo(() =>
+		// this.createPlacementField(DEFAULT_GAME_RULES)
+		{
+			return this.viewFacade.showMainMenu(this);
+
+			// const state = this.store.getState();
+			// state.game = new Game(
+			// 	"asdas" as GameId,
+			// 	DEFAULT_GAME_RULES,
+			// 	[null, null],
+			// 	[{ shots: [] }, { shots: [] }],
+			// 	0,
+			// 	'Lobby',
+			// 	null
+			// );
+			// state.lobby = { lobbyId: "a", seat: 0 };
+			// this.createFiringWindow();
+		});
 	}
 }

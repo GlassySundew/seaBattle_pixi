@@ -1,3 +1,5 @@
+'use strict';
+
 import { WebSocketServer, WebSocket } from 'ws';
 import { randomUUID } from 'node:crypto';
 import { ServerMsg, ClientMsg } from '@common/messages/handshake';
@@ -7,7 +9,7 @@ import { DEFAULT_GAME_RULES } from '@common/model/const';
 import { applyCommand, areAllShipsPlaced } from '@common/model/game';
 import { CommandType } from '@common/messages/commands';
 import { DomainEvent } from '@common/messages/events';
-import { Err, Result } from '@common/util/result';
+import { Err, Ok, Result } from '@common/util/result';
 import { DomainError } from '@common/model/errors';
 
 type Player = { ws: WebSocket; id: string };
@@ -65,7 +67,10 @@ function createLobby(clientWs: WebSocket): Lobby {
 	return lobby;
 }
 
-function checkDomainResult(ws: WebSocket, result: Result<{ events: DomainEvent[] }, DomainError>) {
+function checkDomainResult(
+	ws: WebSocket,
+	result: Result<{ events: DomainEvent[] }, DomainError>
+): DomainEvent[] {
 
 	if (result.ok) {
 
@@ -98,7 +103,7 @@ function occupySeat(lobby: Lobby, seat: Seat, ws: WebSocket): DomainEvent[] {
 
 function startGame(lobby: Lobby) {
 
-	const msg: ServerMsg = { t: 'PlacementStarted', lobbyId: lobby.id, game: lobby.game };
+	const msg: ServerMsg = { t: 'PlacementStarted', game: lobby.game };
 
 	send(lobby.players[0].ws, msg);
 	send(lobby.players[1].ws, msg);
@@ -118,6 +123,13 @@ const wss = new WebSocketServer({ port: 23456 }, () => {
 
 	console.log(`WS server listening on ws://localhost:23456`);
 });
+
+function destroyLobby(lobby: Lobby) {
+
+	lobbiesById.delete(lobby.id);
+	lobbiesByCode.delete(lobby.code);
+}
+
 
 wss.on('connection', (ws: any) => {
 
@@ -143,10 +155,10 @@ wss.on('connection', (ws: any) => {
 			send(
 				ws,
 				{
-					t: 'LobbyCreated',
+					t: 'JoinedToLobby',
 					lobbyId: lobby.id,
 					code: lobby.code,
-					status: 'WaitingForOpponent'
+					seat: 0
 				}
 			);
 
@@ -167,6 +179,16 @@ wss.on('connection', (ws: any) => {
 			const seat = firstFreeSeat(lobby);
 			if (seat === null)
 				return send(ws, { t: 'LobbyFull', code });
+
+			send(
+				ws,
+				{
+					t: 'JoinedToLobby',
+					lobbyId: lobby.id,
+					code: lobby.code,
+					seat: seat
+				}
+			);
 
 			const events = occupySeat(lobby, seat, ws);
 
@@ -196,10 +218,9 @@ wss.on('connection', (ws: any) => {
 					});
 
 				if (!checkDomainResult(ws, cmdResult))
-					return send(ws, { t: 'Error', reason: (cmdResult as Err<DomainError>).error });
+					return;
 			}
 
-			console.log('are all ships placed ? ' + areAllShipsPlaced(lobby.game));
 
 			if (areAllShipsPlaced(lobby.game)) {
 
@@ -208,7 +229,7 @@ wss.on('connection', (ws: any) => {
 
 					for (let [i, player] of lobby.players.entries()) {
 
-						send(player.ws, { t: 'GameStarted', yourTurn: i == lobby.game.turnIndex });
+						send(player.ws, { t: 'SetTurn', yourTurn: i == lobby.game.turnIndex });
 					}
 				} else {
 
@@ -219,11 +240,49 @@ wss.on('connection', (ws: any) => {
 			return;
 		}
 
+		if (msg.t == "Fire") {
+
+			const lobby = lobbiesById.get(msg.lobbyId);
+
+			if (!lobby)
+				return send(ws, { t: 'LobbyNotFound', code: '' });
+
+			const cmdResult = checkDomainResult(ws, applyCommand(
+				lobby.game,
+				{
+					type: CommandType.Fire,
+					at: msg.coord,
+					playerId: ws.__playerId
+				}
+			));
+			if (!cmdResult)
+				return;
+
+			const shotResolve = cmdResult.filter(event => event.type == 'ShotResolved')[0];
+			for (let player of lobby.players)
+				send(player.ws, { t: 'ShotResult', value: shotResolve.result, coord: msg.coord });
+
+			const turnAdvance = cmdResult.filter(event => event.type == 'TurnAdvanced')[0];
+			if (turnAdvance)
+				for (let [seat, player] of lobby.players.entries())
+					send(player.ws, { t: "SetTurn", yourTurn: turnAdvance.toSeat == seat });
+
+			const gameEnd = cmdResult.filter(event => event.type == 'GameFinished')[0];
+			if (gameEnd) {
+				for (let player of lobby.players) {
+					send(player.ws, { t: "GameEnd", youWon: player.id == gameEnd.winner });
+					player.ws.close();
+				}
+				destroyLobby(lobby);
+			}
+			return;
+		}
+
 		send(
 			ws,
 			{
 				t: 'Error',
-				reason: 'Unsupported message for handshake phase: ' + (msg as any).t
+				reason: `Unsupported message: ` + (msg as any).t
 			});
 	});
 
@@ -247,8 +306,7 @@ wss.on('connection', (ws: any) => {
 		);
 
 		if (!lobby.players[0] && !lobby.players[1]) {
-			lobbiesById.delete(lobby.id);
-			lobbiesByCode.delete(lobby.code);
+			destroyLobby(lobby);
 		}
 	});
 });

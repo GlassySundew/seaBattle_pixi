@@ -140,49 +140,57 @@ export function applyCommand(game: Game, cmd: Command):
 				return err(DomainError.InvalidPhase);
 
 			const seat = game.players.findIndex(p => p?.id === cmd.playerId);
-			if (seat < 0) return err(DomainError.UnknownPlayer);
-			if (seat !== game.turnIndex) return err(DomainError.NotYourTurn);
+			if (seat < 0)
+				return err(DomainError.UnknownPlayer);
+			if (seat !== game.turnIndex)
+				return err(DomainError.NotYourTurn);
 
 			const oppSeat = game.turnIndex === 0 ? 1 : 0;
 			const target = game.players[oppSeat]!;
-			const targetBoard: Board = (game as any).boards[oppSeat];
+			const targetBoard: Board = game.boards[oppSeat];
 
 			const outcome = resolveShot(target, targetBoard, game.rules.board, cmd.at);
 
 			if (!outcome.ok)
 				return err((outcome as Err<DomainError>).error);
 
-			// apply mark to board
 			const idx = cmd.at.y * game.rules.board.width + cmd.at.x;
-			const shots = targetBoard.shots.slice();
-			shots[idx] = outcome.value.kind === 'Miss' ? 'Miss' : 'Hit';
-			const boards = (game as any).boards.slice();
-			boards[oppSeat] = { ...targetBoard, shots };
+			const shots = targetBoard.shots;
+			shots[idx] = { state: outcome.value.kind === 'Miss' ? 'Miss' : 'Hit' };
 
-			// check finish
 			const allCells = new Set(target.placed.flatMap(s => s.cells.map(c => `${c.x},${c.y}`)));
 			let allHit = true;
 			for (const key of allCells) {
 				const [x, y] = key.split(',').map(Number);
 				const i = y * game.rules.board.width + x;
-				if (shots[i] !== 'Hit') { allHit = false; break; }
+				if (shots[i]?.state !== 'Hit') {
+					allHit = false;
+					break;
+				}
 			}
 
 			const events: DomainEvent[] = [
-				{ type: 'ShotFired', gameId: game.id, by: cmd.playerId, at: cmd.at },
 				{
-					type: 'ShotResolved', gameId: game.id, by: cmd.playerId, at: cmd.at,
-					result: outcome.value.kind, shipType: outcome.value.kind === 'Sunk' ? outcome.value.ship.type : undefined
+					type: 'ShotResolved',
+					gameId: game.id,
+					by: cmd.playerId,
+					at: cmd.at,
+					result: outcome.value.kind,
 				}
 			];
 
-			let next: Game = { ...(game as any), boards, };
 			if (allHit) {
-				next = { ...next, phase: 'Finished', winner: cmd.playerId };
 				events.push({ type: 'GameFinished', gameId: game.id, winner: cmd.playerId });
 			} else {
-				next = advanceTurn(next);
-				events.push({ type: 'TurnAdvanced', gameId: game.id, toSeat: next.turnIndex as 0 | 1 });
+				if (outcome.value.kind == "Miss") {
+					advanceTurn(game);
+					events.push(
+						{
+							type: 'TurnAdvanced',
+							gameId: game.id,
+							toSeat: game.turnIndex
+						});
+				}
 			}
 
 			return ok({ events });

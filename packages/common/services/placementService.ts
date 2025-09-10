@@ -1,8 +1,8 @@
 import { DomainError } from '../model/errors';
-import { Board, Coord, Orientation, Rules, ShipPlacement, ShipSpec } from '../model/types';
+import { Board, Coord, Orientation, Rules, ObjectPlacement, ShipSpec } from '../model/types';
 import { err, ok, Result } from '../util/result';
 
-const dirs = { H: { x: 1, y: 0 }, V: { x: 0, y: 1 } } as const;
+const dirs = { H: { x: 1, y: 0 }, V: { x: 0, y: -1 } } as const;
 
 export function projectCells(start: Coord, len: number, o: Orientation): Coord[] {
 
@@ -16,13 +16,13 @@ export function projectCells(start: Coord, len: number, o: Orientation): Coord[]
 }
 
 export function canPlaceShip(
-	existing: ShipPlacement[],
+	existing: ObjectPlacement[],
 	rules: Rules,
 	spec: ShipSpec,
 	start: Coord,
 	orientation: Orientation,
 ): Result<
-	ShipPlacement,
+	ObjectPlacement,
 	DomainError.OutOfBounds
 	| DomainError.Overlap
 	| DomainError.AdjacentShip
@@ -58,5 +58,5 @@ export function canPlaceShip(
 			return err(DomainError.AdjacentShip);
 	}
 
-	return ok({ type: spec.type, start, orientation, cells });
+	return ok({ length: spec.length, start, orientation, cells });
 }

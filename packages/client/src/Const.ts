@@ -25,7 +25,6 @@ export const DEFAULT_LAYOUT_TEXT_PROPS: Partial<LayoutOptions> = {
 export class Fonts {
 
 	public static readonly FONT_DEFAULT = {
-
 		fontFamily: 'Lookout 7',
 		fontSize: 48,
 		padding: 10,

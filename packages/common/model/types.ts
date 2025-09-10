@@ -6,7 +6,6 @@ export type Coord = { x: number; y: number };
 
 export type Orientation = 'H' | 'V';
 
-export type CellShot = 'Unknown' | 'Miss' | 'Hit';
 
 export type Phase = 'Lobby' | 'Placing' | 'InProgress' | 'Finished';
 
@@ -14,13 +13,19 @@ export type ShipType = 'Carrier' | 'Battleship' | 'Cruiser' | 'Destroyer';
 
 export interface ShipSpec { type: ShipType; length: number; amount: number }
 
-export interface ShipPlacement {
+export interface ObjectPlacement {
 
-	type: ShipType;
+	length: number,
 	start: Coord;
 	orientation: Orientation;
 	cells: Coord[];
 }
+
+export type ShotResult = 'Miss' | 'Hit' | 'Sunk';
+
+export interface CellShot {
+	state: 'Miss' | 'Hit';
+};
 
 export interface Board {
 
@@ -30,7 +35,7 @@ export interface Board {
 export interface PlayerState {
 
 	id: PlayerId;
-	placed: ShipPlacement[];
+	placed: ObjectPlacement[];
 	placedByShipLength: { [key: number]: number };
 }
 
@@ -53,7 +58,7 @@ export class Game {
 		public readonly rules: Rules,
 		public readonly players: [PlayerState | null, PlayerState | null],
 		public readonly boards: [Board, Board],
-		public turnIndex: 0 | 1,
+		public turnIndex: Seat,
 		public phase: Phase,
 		public winner?: PlayerId | null,
 	) { }

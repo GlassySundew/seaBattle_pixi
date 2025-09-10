@@ -1,5 +1,5 @@
 
 export interface Closeable {
 
-	close(cb?: () => void);
+	close(cb?: () => void): null | (() => void);
 }

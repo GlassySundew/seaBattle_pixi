@@ -1,21 +1,19 @@
-import { Rules } from "@common/model/types";
+import { Rules, ObjectPlacement } from "@common/model/types";
 import { LayoutText } from "@pixi/layout/components";
-import { Container, Graphics, TextStyle, Texture } from "pixi.js";
-import { title } from "process";
-import { DEFAULT_LAYOUT_TEXT_PROPS, Fonts, SeaBattleParams } from "src/Const";
+import { Container, TextStyle } from "pixi.js";
+import { DEFAULT_LAYOUT_TEXT_PROPS, Fonts } from "src/Const";
 import { AppSingleton } from "src/ui/app";
 import { PlacementController, PlacementState } from "src/ui/shipPlacing/PlacementController";
 import { SeaBattleField } from "src/ui/shipPlacing/SeaBattleField";
 import { ShipStackStorage } from "src/ui/shipPlacing/ShipStackStorage";
 
+export class ShipPlacementWindow extends Container {
 
-export class ShipPlacement extends Container {
-
-	public readonly allShipsPlaced: Promise<PlacementState['placed']>;
+	public readonly allShipsPlaced: Promise<ObjectPlacement[]>;
 
 	private placementState: PlacementState = { placed: [] };
 
-	constructor(private readonly rules: Rules) {
+	constructor(rules: Rules) {
 
 		super({
 			layout: {
@@ -62,17 +60,16 @@ export class ShipPlacement extends Container {
 		app.stage.addChild(this);
 
 		let shipsLeftToPlace = shipStorage.ships.length;
-		let resolve: (_: PlacementState['placed']) => void;
+		let resolve: (_: ObjectPlacement[]) => void;
 		this.allShipsPlaced = new Promise((res, rej) => resolve = res);
 
 		const controller = new PlacementController(
 			field,
 			app.stage,
 			this.placementState,
+			rules,
 			({ type, start, orientation }) => {
 				if (--shipsLeftToPlace <= 0) {
-
-					console.log("trigger");
 
 					resolve(this.placementState.placed);
 				}
@@ -89,5 +86,7 @@ export class ShipPlacement extends Container {
 
 		this.removeFromParent();
 		cb?.();
+
+		return null;
 	}
 }

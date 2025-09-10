@@ -1,19 +1,43 @@
-import { Rules } from "@common/model/types";
+import { Game, Rules, Seat, ObjectPlacement, CellShot, Coord } from "@common/model/types";
 import { ClientGame, LobbyState } from "src/ClientGame";
 import { AwaitingOpponent } from "src/ui/popups/AwaitingOpponent";
 import { ConnectingProgress } from "src/ui/popups/ConnectingMenu";
 import { HostNotAvailable } from "src/ui/popups/HostNotAvailable";
 import { Popup } from "src/ui/Popup";
-import { ShipPlacement } from "src/ui/shipPlacing/ShipPlacement";
+import { ShipPlacementWindow } from "src/ui/shipPlacing/ShipPlacementWindow";
 import { StartMenu } from "src/ui/popups/StartMenu";
+import { FiringWindow } from "src/ui/firing/FiringWindow";
+import { FiringReceiveWindow } from "src/ui/fireReceive/FiringReceiveWindow";
 
 export class ViewFacade {
 
 	constructor() { }
 
+	public showFireReceiveWindow(
+		rules: Rules,
+		ships: ObjectPlacement[],
+		placements: CellShot[]
+	) {
+
+		const window = new FiringReceiveWindow(rules, ships, placements,);
+
+		return window;
+	}
+
+	public showFiringWindow(
+		rules: Rules,
+		placements: CellShot[],
+		onFired: (coord: Coord) => void
+	) {
+
+		const window = new FiringWindow(rules, placements, onFired);
+
+		return window;
+	}
+
 	public showPlacingWindow(rules: Rules) {
 
-		const window = new ShipPlacement(rules);
+		const window = new ShipPlacementWindow(rules);
 
 		return window;
 	}

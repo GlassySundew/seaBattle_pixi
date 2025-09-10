@@ -28,6 +28,7 @@ export class Popup extends Container implements Closeable {
 	private _isOpen = false;
 	private ready: Promise<void>;
 	private isClosable: boolean;
+	private currentAnimationCancellable: () => void;
 
 	protected contentContainer!: Container;
 
@@ -104,8 +105,11 @@ export class Popup extends Container implements Closeable {
 		if (!this._isOpen)
 			return;
 
+		this.currentAnimationCancellable?.();
+		this.currentAnimationCancellable = null;
+
 		this._isOpen = false;
-		this.animate(140, (t) => {
+		return this.animate(140, (t) => {
 			const e = 1 - easeInCubic(t);
 			this.alpha = e;
 			const s = 0.92 + (1 - 0.92) * e;
@@ -212,6 +216,9 @@ export class Popup extends Container implements Closeable {
 			}
 		};
 		ticker.add(tick);
+
+		this.currentAnimationCancellable = () => ticker.remove(tick);
+		return this.currentAnimationCancellable;
 	}
 }
 

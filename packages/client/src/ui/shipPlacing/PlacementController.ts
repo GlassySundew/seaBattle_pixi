@@ -1,5 +1,6 @@
+import { canPlaceShip } from "@common/services/placementService";
 import { SeaBattleField } from "./SeaBattleField";
-import { Orientation, ShipSpec } from "@common/model/types";
+import { Orientation, ObjectPlacement, ShipSpec, Rules } from "@common/model/types";
 import { Container, findMixin, Graphics, Sprite } from "pixi.js";
 import { SeaBattleParams } from "src/Const";
 import { AppSingleton } from "src/ui/app";
@@ -7,15 +8,7 @@ import { canPlaceBasic, cellsFor, gridToWorld } from "src/ui/placementHelpers";
 
 export interface PlacementState {
 
-	placed: {
-		start: { x: number, y: number },
-		cells: {
-			x: number;
-			y: number
-		}[];
-		length: number;
-		orientation: Orientation
-	}[];
+	placed: ObjectPlacement[];
 }
 
 export class PlacementController {
@@ -36,6 +29,7 @@ export class PlacementController {
 		private field: SeaBattleField,
 		private overlay: Container,
 		private state: PlacementState,
+		private rules: Rules,
 		private onPlaced: (
 			p: {
 				type: string;
@@ -56,17 +50,17 @@ export class PlacementController {
 		});
 	}
 
-	bindDraggable(sprite: Sprite, meta: ShipSpec) {
+	bindDraggable(sprite: Sprite, spec: ShipSpec) {
+
 		sprite.eventMode = "static";
 		sprite.cursor = "grab";
-		(sprite as any).meta = meta;
 
 		sprite.on('rightdown', () => { if (this.dragging) this.toggleOrientation(); });
 
 		sprite.on('pointerdown', (e: any) => {
 			const originalParent = sprite.parent as Container;
 			const originalIndex = originalParent.getChildIndex(sprite);
-			const originalLayout = (sprite as any).layout;
+			const originalLayout = sprite.layout;
 
 			originalParent.removeChild(sprite);
 			if (originalLayout) {
@@ -75,19 +69,19 @@ export class PlacementController {
 
 			this.overlay.addChild(sprite);
 
-			if ('anchor' in sprite && sprite.anchor)
+			if (sprite.anchor)
 				sprite.anchor.set(0.5);
 
 			sprite.cursor = "grabbing";
 			sprite.zIndex = 10;
-			(this.overlay as any).sortChildren?.();
+			this.overlay.sortChildren?.();
 
 			const global = e.global as { x: number; y: number };
 			const local = this.overlay.toLocal(global);
 			sprite.position.copyFrom(local);
 
 			this.dragging = {
-				sprite, spec: meta, orientation: 'H',
+				sprite, spec: spec, orientation: 'H',
 				originalParent, originalIndex, originalLayout,
 				offsetToCenter: { x: 0, y: 0 },
 			};
@@ -115,24 +109,6 @@ export class PlacementController {
 
 	}
 
-	private getShipOffsets() {
-
-		const { sprite, spec, orientation } = this.dragging;
-
-		const half = ('anchor' in sprite && sprite.anchor) ? 0.5 : 0;
-		const isHori = orientation == "H";
-
-		const baseOffsetBySprite = (sprite.getSize().height - SeaBattleParams.SHIP_BASE_WIDTH) / 2;
-		const baseOffsetByGrid = (SeaBattleParams.TILE_SIZE - SeaBattleParams.SHIP_BASE_WIDTH) / 2;
-
-		return {
-			x: SeaBattleParams.TILE_SIZE * (isHori ? (spec.length / 2) : half)
-				+ (isHori ? baseOffsetByGrid : baseOffsetBySprite),
-			y: SeaBattleParams.TILE_SIZE * (isHori ? half : -((spec.length - 1) / 2))
-				+ (isHori ? -baseOffsetBySprite : baseOffsetByGrid),
-		}
-	}
-
 	private onPointerMove(globalX: number, globalY: number) {
 
 		if (!this.dragging) return;
@@ -151,17 +127,18 @@ export class PlacementController {
 			return;
 		}
 
-		const probe = canPlaceBasic(
-			(this.field as any).sizeX,
-			(this.field as any).sizeY,
+		const probe = canPlaceShip(
 			this.state.placed,
-			g.x, g.y, spec.length, orientation
+			this.rules,
+			spec,
+			g,
+			orientation
 		);
 
-		const firstCellPx = this.field.toGlobal(gridToWorld(g.x, g.y, SeaBattleParams.TILE_SIZE));
-		const offset = this.getShipOffsets();
-
-		sprite.position.set(firstCellPx.x + offset.x, firstCellPx.y + offset.y);
+		const pos = this.field.getShipPositionFromGrid(
+			g.x, g.y, sprite, orientation, spec.length, true
+		);
+		sprite.position.set(pos.x, pos.y);
 
 		this.tintSprite(sprite, probe.ok ? 0x9cf6a6 : 0xff5d5d, 2);
 	}
@@ -185,33 +162,6 @@ export class PlacementController {
 
 			let cells = cellsFor(g.x, g.y, spec.length, orientation);
 
-			const isHori = orientation == "H";
-			const deltas = [
-				{ x: isHori ? 0 : 1, y: isHori ? 1 : 0 },
-				{ x: isHori ? 0 : -1, y: isHori ? -1 : 0 },
-			];
-
-			for (
-				let i = (isHori ? g.x - 1 : g.y + 1);
-				(isHori ? i < g.x + spec.length + 1 : i > g.y - spec.length - 1);
-				(isHori ? i++ : i--)
-			) {
-
-				for (let delta of deltas) {
-
-					cells.push({ x: (isHori ? i : g.x) + delta.x, y: (isHori ? g.y : i) + delta.y });
-				}
-				if (isHori) {
-
-					if (i < g.x || i > g.x + length)
-						cells.push({ x: i, y: g.y });
-				} else {
-
-					if (i > g.y || i < g.y - length)
-						cells.push({ x: g.x, y: i });
-				}
-			}
-
 			this.state.placed.push({
 				start: { x: g.x, y: g.y },
 				cells,
@@ -222,11 +172,10 @@ export class PlacementController {
 			this.overlay.removeChild(sprite);
 			this.field.shipsLayer.addChild(sprite);
 
-			const p = gridToWorld(g.x, g.y, SeaBattleParams.TILE_SIZE);
-
-			const offset = this.getShipOffsets();
-
-			sprite.position.set(p.x + offset.x, p.y + offset.y);
+			const pos = this.field.getShipPositionFromGrid(
+				g.x, g.y, sprite, orientation, spec.length, false
+			);
+			sprite.position.set(pos.x, pos.y);
 
 			sprite.eventMode = "none";
 			this.tintSprite(sprite, 0xffffff, 1);
@@ -257,11 +206,12 @@ export class PlacementController {
 		if (!g) {
 			rollback();
 		} else {
-			const probe = canPlaceBasic(
-				(this.field as any).sizeX,
-				(this.field as any).sizeY,
+			const probe = canPlaceShip(
 				this.state.placed,
-				g.x, g.y, spec.length, orientation
+				this.rules,
+				spec,
+				g,
+				orientation
 			);
 			probe.ok ? commit() : rollback();
 		}
@@ -278,7 +228,7 @@ export class PlacementController {
 	}
 
 	private tintSprite(sprite: Sprite, color: number, alpha = 1) {
-		if ('tint' in sprite) (sprite as Sprite).tint = color;
-		(sprite as any).alpha = alpha;
+		sprite.tint = color;
+		sprite.alpha = alpha;
 	}
 }

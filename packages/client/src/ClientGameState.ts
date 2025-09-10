@@ -1,12 +1,17 @@
 import { ServerMsg } from "@common/messages/handshake";
-import { Game } from "@common/model/types";
+import { PlayerId } from "@common/model/ids";
+import { Game, ObjectPlacement, ShotResult } from "@common/model/types";
 import { ClientPhase, LobbyState } from "src/ClientGame";
+import { ShipPlacementWindow } from "src/ui/shipPlacing/ShipPlacementWindow";
 
 export interface ClientState {
 
 	phase: ClientPhase;
 	lobby?: LobbyState;
 	game?: Game;
+	lastShot?: {
+		result: ShotResult
+	};
 }
 
 
@@ -29,18 +34,24 @@ export class ClientGameState {
 		return () => this.subs.delete(fn);
 	}
 
+	public setFleet(fleet: ObjectPlacement[]) {
+
+		this.state.game.players[this.state.lobby.seat].placed = fleet;
+	}
+
 	public handleMsg(msg: ServerMsg) {
 
 		console.log(msg);
 
 		switch (msg.t) {
-			case "LobbyCreated":
+
+			case "JoinedToLobby":
 
 				console.log("lobby has been created");
 
 				this.state = {
 					phase: 'Lobby',
-					lobby: { lobbyId: msg.lobbyId, code: msg.code },
+					lobby: { lobbyId: msg.lobbyId, code: msg.code, seat: msg.seat },
 				};
 				break;
 
@@ -56,15 +67,36 @@ export class ClientGameState {
 
 				this.state.phase = "Placing";
 				this.state.game = msg.game;
-				this.state.lobby = {
-					lobbyId: msg.lobbyId
+
+				break;
+
+			case "SetTurn":
+
+				this.state.phase = msg.yourTurn ? "Firing" : "WaitingForEnemyTurn";
+
+				break;
+
+			case "ShotResult":
+
+				const currentBoardId =
+					this.state.phase == "Firing"
+						? 1 - this.state.lobby.seat
+						: this.state.lobby.seat;
+				const currentBoardShots = this.state.game.boards[currentBoardId].shots;
+				const shotIdx = msg.coord.y * this.state.game.rules.board.width + msg.coord.x;
+				currentBoardShots[shotIdx] = { state: (msg.value == "Miss" ? "Miss" : "Hit") };
+
+				this.state.lastShot = {
+					result: msg.value
 				};
 
 				break;
 
-			case "GameStarted":
+			case "GameEnd":
 
-				this.state.phase = msg.yourTurn ? "Firing" : "WaitingForEnemyTurn";
+				this.state = {
+					phase: msg.youWon ? "Won" : "Lost"
+				};
 
 				break;
 

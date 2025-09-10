@@ -26,6 +26,6 @@ export type Command =
 		start: Coord;
 		orientation: Orientation
 	}
-	| { type: CommandType.Fire; playerId: PlayerId; at: Coord; expectedVersion: number }
+	| { type: CommandType.Fire; playerId: PlayerId; at: Coord }
 
 	;

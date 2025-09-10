@@ -1,4 +1,5 @@
-import { Container, Graphics } from "pixi.js";
+import { Coord, Orientation } from "@common/model/types";
+import { Container, Graphics, Sprite } from "pixi.js";
 import { SeaBattleParams } from "src/Const";
 import { worldToGrid, insideGrid, gridToWorld } from "src/ui/placementHelpers";
 
@@ -18,6 +19,31 @@ export class SeaBattleField extends Container {
 
 		this.addChild(this.previewLayer);
 		this.addChild(this.shipsLayer);
+	}
+
+	getPinOffsets() {
+
+		return {
+			x: SeaBattleParams.TILE_SIZE * 0.5 + (SeaBattleParams.SHIP_BASE_WIDTH / 4),
+			y: SeaBattleParams.TILE_SIZE * 0.5 - (SeaBattleParams.SHIP_BASE_WIDTH / 4),
+		}
+	}
+
+	getShipPositionFromGrid(
+		x: number,
+		y: number,
+		sprite: Sprite,
+		orientation: Orientation,
+		length: number,
+		global = true
+	): Coord {
+
+		let pos = gridToWorld(x, y, SeaBattleParams.TILE_SIZE);
+		if (global)
+			pos = this.toGlobal(pos);
+		const offsets = this.getShipOffsets(sprite, orientation, length);
+
+		return { x: pos.x + offsets.x, y: pos.y + offsets.y };
 	}
 
 	drawField() {
@@ -87,5 +113,21 @@ export class SeaBattleField extends Container {
 
 	get pixelHeight() {
 		return this.sizeY * SeaBattleParams.TILE_SIZE;
+	}
+
+	private getShipOffsets(sprite: Sprite, orientation: Orientation, length: number) {
+
+		const half = sprite.anchor ? 0.5 : 0;
+		const isHori = orientation == "H";
+
+		const baseOffsetBySprite = (sprite.getSize().height - SeaBattleParams.SHIP_BASE_WIDTH) / 2;
+		const baseOffsetByGrid = (SeaBattleParams.TILE_SIZE - SeaBattleParams.SHIP_BASE_WIDTH) / 2;
+
+		return {
+			x: SeaBattleParams.TILE_SIZE * (isHori ? (length / 2) : half)
+				+ (isHori ? baseOffsetByGrid : baseOffsetBySprite),
+			y: SeaBattleParams.TILE_SIZE * (isHori ? half : -((length - 1) / 2))
+				+ (isHori ? -baseOffsetBySprite : baseOffsetByGrid),
+		}
 	}
 }
