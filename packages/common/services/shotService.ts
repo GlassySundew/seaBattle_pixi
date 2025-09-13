@@ -1,4 +1,3 @@
-import { Domain } from 'domain';
 import { DomainError } from '../model/errors';
 import { Board, Coord, PlayerState, ObjectPlacement, Size } from '../model/types';
 import { Result, ok, err } from '../util/result';

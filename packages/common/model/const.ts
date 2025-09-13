@@ -1,4 +1,4 @@
-import { Rules } from "@common/model/types";
+import { Rules } from "./types";
 
 export const DEFAULT_GAME_RULES: Rules = {
 	allowAdjacent: false,
