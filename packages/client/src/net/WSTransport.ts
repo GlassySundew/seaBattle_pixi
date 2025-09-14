@@ -23,7 +23,8 @@ export class WSTransport {
 					const m = JSON.parse(ev.data as string) as ServerMsg;
 					for (const l of this.listeners)
 						l(m);
-				} catch {
+				} catch (e: any) {
+					console.error(`cannot parse server message: ${e}`);
 				}
 			});
 
