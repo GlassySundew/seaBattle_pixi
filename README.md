@@ -26,7 +26,7 @@ packages/
 
 ## Build and run
 
-This repository currently has an empty root `package.json`, so it is not fully wired as an npm workspace yet.
+This repository has an empty root `package.json` to make it work as a monorepo project in vscode.
 
 That means:
 
